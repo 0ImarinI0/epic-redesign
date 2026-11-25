@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лаунчер — концепт-редизайн</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped desktop game launcher — calm chrome, loud covers.
+   IDEA: the approved wireframes, made real and clickable.
+   PICTURE: generated game covers carry all the colour; UI stays neutral.
+   COLOUR and TYPE: neutral greys in dark/light, one user-chosen accent; Inter.
+   LAYOUT: fixed left sidebar, top bar, scrolling content view. */
+:root{color-scheme:dark}
+body{--accent:#2f7bf5;--on-accent:#fff}
+body[data-mode=dark]{color-scheme:dark;--bg:#111114;--panel:#18181c;--card:#1f1f24;--card2:#26262c;--line:#2c2c33;--ink:#f2f2f4;--muted:#9c9ca6;--ph:#2a2a31;--shadow:0 12px 32px rgba(0,0,0,.45)}
+body[data-mode=light]{color-scheme:light;--bg:#ffffff;--panel:#f3f3f6;--card:#ffffff;--card2:#f6f6f9;--line:#e2e2e8;--ink:#17171b;--muted:#6b6b75;--ph:#e8e8ee;--shadow:0 12px 32px rgba(20,20,40,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+.i .f{fill:currentColor;stroke:none}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);height:100vh}
+.app.min{grid-template-columns:76px minmax(0,1fr)}
+/* sidebar */
+.sb{background:var(--panel);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:16px 12px 10px;gap:6px;border-right:1px solid var(--line)}
+.sb-head{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 10px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em}
+.mark{width:32px;height:32px;border-radius:8px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none}
+.nav{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;color:var(--muted);font-weight:500;position:relative}
+.nav:hover{background:var(--card2);color:var(--ink)}
+.nav.on{background:var(--card2);color:var(--ink);font-weight:600}
+.nav.on::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+.badge{margin-left:auto;background:var(--accent);color:var(--on-accent);border-radius:10px;font-size:11px;font-weight:700;padding:1px 7px}
+.sec{margin-top:12px}
+.sec-t{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:0 8px 6px}
+.mrow{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer;position:relative}
+.mrow:hover{background:var(--card2)}
+.mt{flex:1;line-height:1.25}
+.mn{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .ni{position:absolute;right:44px;top:50%;transform:translateY(-50%);opacity:0;transition:opacity .15s;background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.mrow:hover .ni{opacity:1}
+.sb-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.dlmini{padding:4px 8px;cursor:pointer}
+.bar{height:6px;border-radius:3px;background:var(--ph);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .4s}
+.avs{display:flex;padding:0 8px;cursor:pointer}
+.avs .av{margin-right:-6px;border:2px solid var(--panel)}
+.me{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px}
+.me.on,.me:hover{background:var(--card2)}
+.me .mn{flex:1;cursor:pointer}
+.app.min .sb .lbl,.app.min .sb .act,.app.min .sb .ni,.app.min .sb .sec-t,.app.min .sb .dlmini .ms,.app.min .sb .me .mn{display:none}
+.app.min .nav,.app.min .mrow,.app.min .me{justify-content:center;padding-left:0;padding-right:0}
+.app.min .sb-head{flex-direction:column;gap:10px;padding:2px 0 10px}
+.app.min .avs{justify-content:center;padding:0}
+.app.min .sec{border-top:1px solid var(--line);padding-top:8px}
+/* covers & avatars */
+.cv{position:relative;overflow:hidden;border-radius:8px;flex:none;display:grid;place-items:center;color:rgba(255,255,255,.92);font-weight:800;
+ background:radial-gradient(120% 80% at 20% 10%,hsl(var(--h) 85% 72%/.65),transparent 55%),radial-gradient(90% 70% at 90% 100%,hsl(calc(var(--h) + 140) 70% 55%/.45),transparent 60%),linear-gradient(160deg,hsl(var(--h) 60% 42%),hsl(calc(var(--h) + 40) 55% 14%))}
+.cv::after{content:"";position:absolute;inset:auto -20% -30% -20%;height:55%;background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 2px,transparent 2px 14px)}
+.cv span{position:relative;z-index:1;text-shadow:0 2px 12px rgba(0,0,0,.35);letter-spacing:.02em}
+.mc{width:34px;height:34px;border-radius:6px;font-size:11px}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;flex:none;position:relative;background:hsl(var(--h) 45% 45%)}
+.av .st{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--bg)}
+.st.s-game{background:var(--accent)}.st.s-online{background:#3ecf6e}.st.s-off{background:var(--muted)}
+/* main */
+.main{display:flex;flex-direction:column;height:100vh;min-width:0}
+.top{height:64px;flex:none;display:flex;align-items:center;gap:12px;padding:0 24px 0 32px;border-bottom:1px solid var(--line)}
+.crumbs{font-size:20px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumbs a{color:var(--muted)}.crumbs a:hover{color:var(--ink)}
+.srch{position:relative;width:min(380px,40vw);display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:0 10px 0 14px;height:38px;color:var(--muted)}
+.srch:focus-within{border-color:var(--accent)}
+.srch input{flex:1;border:0;background:none;outline:0;font-size:14px;color:var(--ink);height:100%}
+kbd{font:600 10.5px Inter,sans-serif;border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:var(--muted);white-space:nowrap}
+.ib{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--muted);position:relative;flex:none}
+.ib:hover{background:var(--card2);color:var(--ink)}
+.ib.on{background:var(--card2);color:var(--accent)}
+.ib.sm{width:28px;height:28px;border-radius:7px}
+.ib .dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
+.ib .cnt{position:absolute;top:2px;right:0;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:var(--on-accent);font:700 10.5px/18px Inter,sans-serif;font-style:normal;padding:0 4px}
+.view{flex:1;overflow-y:auto;padding:24px 32px 48px;position:relative}
+/* buttons, chips */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:8px;font-weight:600;white-space:nowrap;border:1px solid var(--line);background:var(--card);transition:filter .15s,background .15s}
+.btn:hover{background:var(--card2)}
+.btn.pri{background:var(--accent);border-color:transparent;color:var(--on-accent)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{height:32px;padding:0 12px;font-size:13px}
+.btn.ghost{background:none}
+.btn.danger{color:#ff6b6b}
+.btn[disabled]{opacity:.55;cursor:default;filter:none}
+.act{width:28px;height:26px;border-radius:6px;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);flex:none}
+.act.pri{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{height:32px;padding:0 14px;border-radius:16px;border:1px solid var(--line);font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chip:hover{border-color:var(--muted)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:transparent}
+.chip small{opacity:.65;font-size:12px}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.seg button{height:30px;padding:0 12px;border-radius:7px;font-size:13px;font-weight:500;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.seg button.on{background:var(--accent);color:var(--on-accent)}
+.tg{width:42px;height:24px;border-radius:12px;background:var(--ph);position:relative;flex:none;transition:background .2s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tg.on{background:var(--accent)}.tg.on::after{transform:translateX(18px)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.box h3,.h3{font-size:15px;margin:0 0 12px;font-weight:700;display:flex;align-items:center;gap:8px}
+.h2{font-size:17px;font-weight:700;margin:28px 0 12px;display:flex;align-items:baseline;gap:8px}
+.muted{color:var(--muted)}
+.more{margin-left:auto;font-size:13px;font-weight:500;color:var(--muted)}
+.more:hover{color:var(--ink)}
+/* library */
+.tabs{display:flex;align-items:center;gap:22px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:10px 2px 12px;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;border-radius:6px 6px 0 0}
+.tab small{font-weight:400;margin-left:5px;opacity:.8}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--ink);font-weight:700;border-bottom-color:var(--accent)}
+.tab.drop{background:var(--accent);color:var(--on-accent);padding-left:10px;padding-right:10px}
+.newcol{height:32px;padding:0 14px;border:1.5px dashed var(--muted);border-radius:8px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px;margin-bottom:6px}
+.newcol:hover{border-color:var(--accent);color:var(--accent)}
+.tabs .right{margin-left:auto}
+.bar2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.sel{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sel:hover{border-color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw,170px),1fr));gap:22px 20px}
+.card{cursor:pointer;position:relative}
+.card .cv{aspect-ratio:3/4;width:100%;font-size:26px;border-radius:10px;transition:transform .2s,box-shadow .2s}
+.card:hover .cv{transform:translateY(-3px);box-shadow:var(--shadow)}
+.card.dragging{opacity:.35}
+.card .ov{position:absolute;inset:0;aspect-ratio:3/4;display:flex;align-items:flex-end;justify-content:space-between;padding:10px;opacity:0;transition:opacity .2s;border-radius:10px;background:linear-gradient(transparent 55%,rgba(0,0,0,.55))}
+.card:hover .ov,.card:focus-within .ov{opacity:1}
+.card .ov .ib{background:rgba(0,0,0,.45);color:#fff;width:34px;height:34px}
+.tagb{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:600;padding:3px 9px;border-radius:10px;z-index:2}
+.card .cn{font-weight:600;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .cm{font-size:12.5px;color:var(--muted)}
+.sk{background:var(--ph);border-radius:8px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+table.lt{width:100%;border-collapse:collapse}
+.lt th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:10px 12px;background:var(--panel);cursor:pointer;white-space:nowrap}
+.lt th:first-child{border-radius:8px 0 0 8px}.lt th:last-child{border-radius:0 8px 8px 0}
+.lt td{padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.lt tr.r{cursor:pointer}.lt tr.r:hover td{background:var(--card2)}
+.lt .cv{width:52px;height:34px;font-size:11px;border-radius:5px}
+.num{text-align:right}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:70px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.empty .ei{width:84px;height:84px;border-radius:50%;background:var(--panel);display:grid;place-items:center;color:var(--muted);margin-bottom:6px}
+.empty h3{margin:0;font-size:20px}
+/* game page */
+.hero{position:relative;margin:-24px -32px 24px;height:320px;display:flex;align-items:flex-end;padding:0 32px 26px;gap:24px;overflow:hidden}
+.hero>.cv:first-child{position:absolute;inset:0;border-radius:0;font-size:0}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.05) 30%,rgba(0,0,0,.78))}
+.hero>*:not(.cv){position:relative;z-index:1}
+.hero .cover{width:132px;aspect-ratio:3/4;font-size:28px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.hero h1{margin:0;font-size:34px;line-height:1.1;color:#fff}
+.hero .sub{color:rgba(255,255,255,.75);margin:6px 0 14px}
+.hero .btn:not(.pri){background:rgba(255,255,255,.92);color:#111;border-color:transparent}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stat{background:var(--panel);border-radius:12px;padding:16px 18px}
+.stat .k{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.stat .v{font-size:22px;font-weight:700;margin-top:4px;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.upd{display:flex;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.upd:first-of-type{border-top:0}
+.upd .cv{width:92px;height:52px;font-size:0}
+.notes{width:100%;min-height:130px;resize:vertical;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;outline:0}
+.notes:focus{border-color:var(--accent)}
+.achs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.ach{display:flex;gap:10px;align-items:center}
+.ach .ai{width:42px;height:42px;border-radius:8px;display:grid;place-items:center;background:var(--panel);color:var(--accent);flex:none}
+.ach.lock .ai{color:var(--muted)}
+.frow{display:flex;align-items:center;gap:10px;padding:7px 0}
+/* store */
+.car{position:relative;border-radius:14px;overflow:hidden;height:320px}
+.car .slides{display:flex;height:100%;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.car .slide{flex:0 0 100%;position:relative;display:flex;align-items:flex-end;padding:28px 32px}
+.car .slide>.cv{position:absolute;inset:0;border-radius:0;font-size:0}
+.car .slide::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.7),transparent 65%)}
+.car .slide>div:not(.cv){position:relative;z-index:1;color:#fff;max-width:460px}
+.car h2{font-size:32px;margin:0 0 6px;line-height:1.1}
+.car .dots{position:absolute;right:24px;bottom:22px;display:flex;gap:8px;z-index:2}
+.car .dots button{width:9px;height:9px;border-radius:50%;border:1.5px solid #fff}
+.car .dots button.on{background:#fff;width:24px;border-radius:5px}
+.row5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.sc{cursor:pointer}
+.sc .cv{aspect-ratio:16/9;width:100%;font-size:20px;border-radius:10px;transition:transform .2s}
+.sc:hover .cv{transform:translateY(-3px)}
+.sc .cn{font-weight:600;margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.price{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:3px}
+.off{background:var(--accent);color:var(--on-accent);font-weight:700;font-size:12px;padding:2px 7px;border-radius:5px}
+.old{color:var(--muted);text-decoration:line-through}
+.halves{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:28px}
+.halves .box{background:var(--panel);border:0}
+.frees{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.frees .cv{aspect-ratio:16/10;width:100%;font-size:22px;cursor:pointer}
+.wl{display:flex;align-items:center;gap:12px;padding:8px 0;cursor:pointer}
+.wl .cv{width:76px;height:44px;font-size:0;border-radius:6px}
+/* store game page */
+.sg{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.gal{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/8}
+.gal .cv{position:absolute;inset:0;border-radius:0;font-size:0}
+.gal .nav2{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;z-index:2}
+.gal .playb{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.92);color:#111;display:grid;place-items:center;z-index:2}
+.thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:10px}
+.thumbs .cv{aspect-ratio:16/9;width:100%;font-size:0;cursor:pointer;opacity:.6;outline:2px solid transparent;outline-offset:2px}
+.thumbs .cv.on{opacity:1;outline-color:var(--accent)}
+.para{color:var(--muted);max-width:70ch}
+.req{width:100%;border-collapse:collapse}
+.req td{padding:9px 16px;border-bottom:1px solid var(--line)}
+.req tr:last-child td{border-bottom:0}
+.req td:first-child{color:var(--muted);width:150px}
+.buy{position:sticky;top:0}
+.ed{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:8px;cursor:pointer;width:100%;text-align:left}
+.ed.on{border-color:var(--accent)}
+.radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--muted);flex:none;display:grid;place-items:center}
+.ed.on .radio{border-color:var(--accent)}.ed.on .radio::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:13px}
+.kv span:first-child{color:var(--muted)}
+.big{font-size:28px;font-weight:800}
+/* profile */
+.pf{display:flex;align-items:center;gap:20px;margin-bottom:24px}
+.pf .av{width:88px;height:88px;font-size:32px}
+.chart{display:flex;align-items:flex-end;gap:10px;height:190px;padding-top:10px}
+.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.chart .c i{width:100%;max-width:42px;border-radius:6px 6px 2px 2px;background:var(--accent);opacity:.85;position:relative}
+.chart .c i:hover{opacity:1}
+.chart .c i b{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:600;color:var(--ink);opacity:0;white-space:nowrap}
+.chart .c i:hover b{opacity:1}
+.chart .c span{font-size:11px;color:var(--muted)}
+.top5{display:flex;align-items:center;gap:12px;padding:7px 0;cursor:pointer}
+.top5 .cv{width:34px;height:34px;font-size:10px;border-radius:6px}
+.act-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.act-row:first-of-type{border-top:0}
+/* friends */
+.fr{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:10px}
+.fr:hover{background:var(--panel)}
+.fr .av{width:42px;height:42px;font-size:15px}
+.fr.s-off .fn{color:var(--muted)}
+.fn{font-weight:600}
+.grp{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:16px 0 4px}
+/* downloads */
+.cur{display:flex;gap:20px;background:var(--panel);border-radius:14px;padding:20px}
+.cur .cv{width:104px;aspect-ratio:3/4;font-size:22px}
+.q{display:flex;align-items:center;gap:14px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:var(--card)}
+.q .cv{width:64px;height:40px;font-size:0;border-radius:6px}
+.q.drag{opacity:.4}.q.over{border-color:var(--accent)}
+.handle{cursor:grab;color:var(--muted)}
+.disk{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--ph);margin:10px 0 14px}
+.lg{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0}
+.lg i{width:10px;height:10px;border-radius:3px}
+.lg span:last-child{margin-left:auto;color:var(--muted)}
+/* settings */
+.pset{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:start}
+.pmenu{background:var(--panel);border-radius:12px;padding:8px;position:sticky;top:0}
+.pmenu button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:8px;color:var(--muted);font-weight:500;text-align:left}
+.pmenu button:hover{color:var(--ink)}
+.pmenu button.on{background:var(--card2);color:var(--ink);font-weight:600}
+.pg h2{font-size:16px;margin:0 0 10px}
+.pg+.pg{margin-top:28px}
+.prow{display:flex;align-items:center;gap:16px;padding:14px 20px;border-top:1px solid var(--line)}
+.prow:first-child{border-top:0}
+.prow .pl{flex:1}
+.prow .pl small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.pbox{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.sw{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw button{width:32px;height:32px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);display:grid;place-items:center;color:#fff;transition:transform .15s}
+.sw button:hover{transform:scale(1.12)}
+.sw button.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--c)}
+.picker{display:flex;align-items:center;gap:10px}
+.picker input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:3px;cursor:pointer}
+.picker input[type=text]{width:96px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 10px;font-family:ui-monospace,monospace;font-size:13px;text-transform:uppercase}
+.hue{width:100%;height:14px;border-radius:7px;appearance:none;-webkit-appearance:none;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);outline:0}
+.hue::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}
+.hue::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--accent);cursor:pointer}
+.preview{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 20px;background:var(--panel);border-radius:0 0 12px 12px;border-top:1px solid var(--line)}
+.field{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 12px;outline:0;font-size:14px}
+.field:focus{border-color:var(--accent)}
+/* popovers, menus, modal, toasts */
+.pop{position:fixed;z-index:50;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;min-width:220px}
+.menu .mi{cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border-radius:7px;font-size:13.5px;text-align:left;position:relative;white-space:nowrap}
+.menu .mi:hover,.menu .mi.open{background:var(--card2)}
+.menu .mi .r{margin-left:auto;color:var(--muted);padding-left:16px}
+.menu .mi.danger{color:#ff6b6b}
+.menu .mi .ck{width:18px;display:grid;place-items:center;color:var(--accent)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:5px 6px}
+.menu .subm{display:none;position:absolute;left:100%;top:-7px;margin-left:4px}
+.menu .mi.has:hover>.subm,.menu .mi.has:focus-within>.subm{display:block}
+.menu .subm.flip{left:auto;right:100%;margin:0 4px 0 0}
+.qres{position:absolute;top:44px;left:0;right:0;max-height:440px;overflow-y:auto}
+.qres .qg{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:8px 10px 4px}
+.qres .qi{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px;cursor:pointer;color:var(--ink)}
+.qres .qi:hover,.qres .qi.on{background:var(--card2)}
+.qres .cv{width:40px;height:26px;font-size:0;border-radius:4px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:grid;place-items:center;padding:20px}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:14px;width:min(440px,100%);padding:22px;box-shadow:var(--shadow)}
+.modal h3{margin:0 0 8px;font-size:18px}
+.modal .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.modal .field{width:100%;margin-top:8px}
+.chatlog{height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 0 10px}
+.msg{max-width:78%;padding:8px 12px;border-radius:12px;background:var(--panel)}
+.msg.mine{align-self:flex-end;background:var(--accent);color:var(--on-accent)}
+#toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:80}
+.toast{background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:10px;font-weight:500;box-shadow:var(--shadow);animation:tin .25s ease-out;max-width:360px}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+.concept{font-size:11px;color:var(--muted);padding:0 8px}
+@media (max-width:1180px){.row5{grid-template-columns:repeat(3,minmax(0,1fr))}.row5>:nth-child(n+4){display:none}.sg{grid-template-columns:minmax(0,1fr)}.buy{position:static}}
+@media (max-width:980px){.two,.halves{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pset{grid-template-columns:minmax(0,1fr)}.pmenu{position:static;display:flex;flex-wrap:wrap}.pmenu button{width:auto}.achs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.app,.app.min{grid-template-columns:76px minmax(0,1fr)}.srch kbd{display:none}.view{padding:20px 18px 40px}.hero{margin:-20px -18px 20px;padding:0 18px 20px}.top{padding:0 14px 0 18px}}
+@media (max-width:600px){.crumbs{font-size:16px}.srch{width:auto;flex:1}.crumbs{display:none}.hero .cover{display:none}.hero h1{font-size:26px}.frees{grid-template-columns:1fr}.lt .hm{display:none}.cur{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-mode="dark">
+<div class="app" id="app">
+  <aside class="sb" id="sb" aria-label="Бічна панель"></aside>
+  <div class="main">
+    <header class="top">
+      <div class="crumbs" id="crumbs"></div>
+      <div class="srch" id="srch">
+        <svg class="i" width="16" height="16" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Пошук: ігри, друзі, крамниця…" autocomplete="off" aria-label="Пошук">
+        <kbd>Ctrl K</kbd>
+        <div class="pop qres" id="qres" hidden></div>
+      </div>
+      <button class="ib" id="bell" data-a="notif" title="Сповіщення" aria-label="Сповіщення"></button>
+      <button class="ib" id="cartb" data-a="cartpop" title="Кошик" aria-label="Кошик"></button>
+      <button class="ib" id="prefb" data-a="go" data-to="prefs" title="Налаштування" aria-label="Налаштування"></button>
+    </header>
+    <main class="view" id="view"></main>
+  </div>
+</div>
+<div id="layer"></div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+{
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY = 864e5;
+const now = () => Date.now();
+const fmtP = n => n === 0 ? 'Безкоштовно' : n.toLocaleString('uk-UA').replace(/\u00a0/g, ' ') + ' ₴';
+const hashH = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+const initials = n => n.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const ago = ts => { if (!ts) return 'ще не грали'; const d = (now() - ts) / DAY;
+  if (d < 0.03) return 'щойно'; if (d < 1) return Math.max(1, Math.round(d * 24)) + ' год тому';
+  if (d < 2) return 'вчора'; if (d < 7) return Math.floor(d) + ' дн. тому'; if (d < 14) return 'тиждень тому';
+  if (d < 60) return Math.round(d / 7) + ' тиж. тому'; return Math.round(d / 30) + ' міс. тому'; };
+
+const P = {
+  store:'<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  lib:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  friends:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
+  dl:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/>',
+  bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+  cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.5 12.5h12L22 7H6"/>',
+  gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  play:'<path class="f" d="M7 4.5v15l12.5-7.5z"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+  left:'<path d="m15 6-6 6 6 6"/>', right:'<path d="m9 6 6 6-6 6"/>', down:'<path d="m6 9 6 6 6-6"/>',
+  heart:'<path d="M12 20s-7.5-4.6-9.2-9.4A4.8 4.8 0 0 1 12 7.4a4.8 4.8 0 0 1 9.2 3.2C19.5 15.4 12 20 12 20z"/>',
+  heartf:'<path class="f" d="M12 20s-7.5-4.6-9.2-9.4A4.8 4.8 0 0 1 12 7.4a4.8 4.8 0 0 1 9.2 3.2C19.5 15.4 12 20 12 20z"/>',
+  dots:'<circle class="f" cx="5" cy="12" r="1.7"/><circle class="f" cx="12" cy="12" r="1.7"/><circle class="f" cx="19" cy="12" r="1.7"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', check:'<path d="m5 12.5 4.5 4.5L19 7"/>',
+  pause:'<path d="M9 5v14M15 5v14"/>',
+  eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 6.1A9.6 9.6 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-2.6 3.2M6.3 7.6A15 15 0 0 0 3 12s4 6 9 6a8.6 8.6 0 0 0 4-1"/>',
+  eye:'<path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>', trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  folder:'<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
+  shield:'<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
+  disk:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 14h.01M11 14h6"/>',
+  star:'<path class="f" d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>',
+  bolt:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+  door:'<path d="M15 3H6v18h9"/><path d="M11 12h10M18 9l3 3-3 3"/>',
+  mark:'<path class="f" d="M6 3h12l-1 6h-6l-.6 3H16l-1 6H5z"/>'
+};
+const I = (n, s = 18) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+
+/* ---------- data ---------- */
+const GEN = ['Екшн','RPG','Шутер','Стратегія','Гонки','Інді','Пригоди','Хорор'];
+const NAMES = ['Зоряний дрейф',"Кам'яна корона",'Нічний курʼєр','Сад механізмів','Остання гавань','Пульс неону','Тіньова ліга','Крижаний перевал','Мандрівник у часі','Залізний степ','Глибина 9','Кораблі туману','Шепіт лісу','Рій','Арена безмежжя','Пісочний годинник','Північне сяйво','Механічне серце','Вовча зграя','Нескінченна траса','Острів сигналів','Фортеця світанку','Пустельний вітер','Кришталевий лабіринт'];
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function makeLib() {
+  const t = now();
+  return NAMES.map((name, i) => {
+    const free = i >= 14 && i % 2 === 0;
+    const lastD = [0.12, 0.08, 0.04, 1.2, 3, 3.5][i];
+    const neverPlayed = lastD === undefined && free && rnd() < 0.7;
+    const last = lastD !== undefined ? t - lastD * DAY : neverPlayed ? null : t - (5 + Math.round(rnd() * 70)) * DAY;
+    const total = 20 + Math.round(rnd() * 50);
+    return { id: 'g' + i, name, genre: GEN[(i * 3) % 8], hue: (i * 47 + 10) % 360,
+      hours: last ? Math.round(4 + rnd() * 120) : 0, last, installed: i % 3 !== 0 || i < 3,
+      size: [64, 12, 38, 90, 7, 24, 45][i % 7], ach: [last ? Math.round(total * (0.1 + rnd() * 0.8)) : 0, total],
+      update: i === 1 || i === 4 || i === 9, free, hidden: i === 23, added: i };
+  });
+}
+const STORE = [
+  {id:'s0',name:'Сталевий шторм',genre:'Екшн',hue:12,price:1199,disc:30,rating:'4,6',votes:'12 тис.',age:'16+',dev:'Northgate Studio',pub:'Northgate',date:'14 бер 2026',tags:['Екшн','Відкритий світ','Кооператив','Українська мова','Контролер'],size:64,feat:'Новинка'},
+  {id:'s1',name:'Тихий маяк',genre:'Пригоди',hue:200,price:599,disc:0,rating:'4,8',votes:'3 тис.',age:'12+',dev:'Lantern Games',pub:'Lantern',date:'2 лист 2026',tags:['Пригоди','Сюжет','Атмосфера','Головоломки'],size:12,feat:'Вибір редакції'},
+  {id:'s2',name:'Космічна ферма',genre:'Інді',hue:150,price:349,disc:40,rating:'4,7',votes:'21 тис.',age:'3+',dev:'Tiny Orbit',pub:'Tiny Orbit',date:'9 вер 2025',tags:['Інді','Симулятор','Кооператив','Затишна'],size:3,feat:'−40% цього тижня'},
+  {id:'s3',name:'Броньований експрес',genre:'Стратегія',hue:35,price:899,disc:25,rating:'4,4',votes:'8 тис.',age:'12+',dev:'Railhead',pub:'Railhead',date:'20 тра 2026',tags:['Стратегія','Менеджмент','Пісочниця'],size:18,feat:'Популярне серед друзів'},
+  {id:'s4',name:'Кольори осені',genre:'Інді',hue:25,price:0,disc:0,rating:'4,5',votes:'5 тис.',age:'3+',dev:'Maple',pub:'Maple',date:'1 жов 2025',tags:['Інді','Пригоди','Затишна'],size:4,free:'до 2 груд'},
+  {id:'s5',name:'Підземне місто',genre:'RPG',hue:270,price:0,disc:0,rating:'4,3',votes:'9 тис.',age:'16+',dev:'Deepwell',pub:'Deepwell',date:'15 лют 2025',tags:['RPG','Підземелля','Рогалик'],size:9,free:'до 2 груд'},
+  {id:'s6',name:'Легенди ринку',genre:'Стратегія',hue:50,price:699,disc:0,rating:'4,2',votes:'4 тис.',age:'7+',dev:'Ledger',pub:'Ledger',date:'3 бер 2026',tags:['Стратегія','Економіка'],size:6},
+  {id:'s7',name:'Неонова траса',genre:'Гонки',hue:320,price:799,disc:30,rating:'4,5',votes:'14 тис.',age:'7+',dev:'Velocity',pub:'Velocity',date:'11 чер 2026',tags:['Гонки','Аркада','Мультиплеєр'],size:30},
+  {id:'s8',name:'Холодний слід',genre:'Хорор',hue:190,price:999,disc:40,rating:'4,6',votes:'7 тис.',age:'18+',dev:'Frostbyte',pub:'Frostbyte',date:'31 жов 2025',tags:['Хорор','Детектив','Сюжет'],size:28},
+  {id:'s9',name:'Небесні кочівники',genre:'RPG',hue:100,price:1499,disc:0,rating:'4,9',votes:'31 тис.',age:'16+',dev:'Skyward',pub:'Skyward',date:'22 січ 2026',tags:['RPG','Відкритий світ','Сюжет'],size:110}
+];
+const sById = id => STORE.find(s => s.id === id);
+const finalP = s => Math.round(s.price * (1 - s.disc / 100));
+const FRIENDS0 = [
+  {id:'f1',name:'ShadowFox',st:'game',game:'g0',sub:'1 год 20 хв'},
+  {id:'f2',name:'Kozak_99',st:'game',game:'g2',sub:'лобі 2/4'},
+  {id:'f3',name:'PixelWitch',st:'online',sub:'у крамниці'},
+  {id:'f4',name:'Lviv_Sniper',st:'off',last:0.1},{id:'f5',name:'frostbyte',st:'off',last:1},
+  {id:'f6',name:'Borschtyk',st:'off',last:3},{id:'f7',name:'GhostRider_UA',st:'off',last:8},
+  {id:'f8',name:'Myrko_GG',st:'off',last:15},{id:'f9',name:'NoScope_Nata',st:'off',last:30}
+];
+const UPD = [['v1.4.2','20 лист','Виправлення балансу та помилок'],['v1.4.0','8 лист','Новий режим і сезонні події'],['v1.3.5','25 жовт','Оптимізація продуктивності']];
+const ACH = ['Перший крок','Без жодної подряпини','Колекціонер','Майстер','Нічна зміна','Легенда'];
+const SWATCH = ['#2f7bf5','#7c5cff','#c04dff','#ff4d8d','#ff5a3c','#ff9f1a','#f5c400','#7ed321','#20c997','#12b5d0','#8a8f98','#ffffff'];
+
+function defaults() {
+  const t = now();
+  return {
+    v: 2, lib: makeLib(),
+    cols: [{id:'c1',name:'Граю зараз',games:['g0','g1','g2','g5']},{id:'c2',name:'Кооп з друзями',games:['g2','g6','g10','g14','g18','g7','g11']},{id:'c3',name:'Пройдено',games:['g3','g4','g8','g12','g13','g15','g16','g17','g19','g20','g21','g22']}],
+    notInt: [], wish: ['s7','s8','s2','s6'], cart: [], notes: {g0:'Зупинився на третьому розділі, біля маяка.\nКод від сейфа: 4127'},
+    friends: FRIENDS0.map(f => ({...f, last: f.last ? t - f.last * DAY : null})),
+    reqs: [{id:'r1',name:'DarkMatter',why:'4 спільні друзі'},{id:'r2',name:'sofi.exe',why:'Хоче додати вас'}],
+    sugg: [{id:'p1',name:'Sloth_King',why:'3 спільні друзі',sent:false},{id:'p2',name:'LunaTic',why:'Грає в 5 ваших ігор',sent:false}],
+    blocked: [{id:'b1',name:'spam_bot_77'}], chats: {},
+    activity: [{ts:t-2*3600e3,ic:'trophy',t:'Отримано досягнення «Майстер» у «Зоряний дрейф»'},{ts:t-26*3600e3,ic:'plus',t:'«Тіньова ліга» додано до колекції «Кооп з друзями»'},{ts:t-30*3600e3,ic:'clock',t:'Зіграно 2 год 14 хв у «Нічний курʼєр»'}],
+    dl: { cur: {id:'g9',kind:'Встановлення',size:40,done:24.8,paused:false},
+      queue: [{id:'g1',kind:'Оновлення v1.4',size:2.1},{id:'g12',kind:'Встановлення',size:18},{id:'g4',kind:'Оновлення',size:0.64}],
+      done: [{id:'g0',kind:'Оновлено до v2.0',ts:t-3*3600e3},{id:'g5',kind:'Встановлено',ts:t-28*3600e3}],
+      opts: {limit:false,auto:true,night:false,pauseGame:true} },
+    prefs: {mode:'dark',accent:'#2f7bf5',sbMin:false,playNext:true,showFree:false,card:'m',openOn:'library',autostart:true,tray:true,name:'Нікнейм',
+      notif:{friends:true,sales:true,updates:true,sound:false}, privacy:{online:true,library:true,activity:true}, lang:'Українська', region:'Україна', folder:'C:\\Games\\Launcher'},
+    lu: {tab:'all',filter:'all',genre:'',sort:'last',view:'grid'},
+    ft: 'all', ps: 'general'
+  };
+}
+let S;
+try { const raw = localStorage.getItem('launcher-redesign-v1'); S = raw ? JSON.parse(raw) : null; } catch (e) { S = null; }
+if (!S || ![1, 2].includes(S.v)) S = defaults();
+if (S.v === 1) { const d = defaults(); S.friends.forEach(f => { const n = d.friends.find(x => x.id === f.id); if (n) f.name = n.name; }); S.reqs.forEach(r => { const n = d.reqs.find(x => x.id === r.id); if (n) r.name = n.name; }); S.sugg.forEach(r => { const n = d.sugg.find(x => x.id === r.id); if (n) r.name = n.name; }); S.v = 2; }
+let saveT;
+const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('launcher-redesign-v1', JSON.stringify(S)); } catch (e) {} }, 250); };
+const gById = id => S.lib.find(g => g.id === id);
+const anyById = id => gById(id) || sById(id);
+const UI = { libLoaded: false, edition: 0, gal: 0, req: 0, hero: 0, fq: '' };
+
+/* ---------- theme ---------- */
+function lum(hex) { const n = parseInt(hex.slice(1), 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+const mql = matchMedia('(prefers-color-scheme: light)');
+function applyTheme() {
+  const m = S.prefs.mode === 'system' ? (mql.matches ? 'light' : 'dark') : S.prefs.mode;
+  document.body.dataset.mode = m;
+  let a = S.prefs.accent;
+  if (m === 'light' && lum(a) > .85) a = '#17171b';
+  document.body.style.setProperty('--accent', a);
+  document.body.style.setProperty('--on-accent', lum(a) > .45 ? '#111' : '#fff');
+  document.documentElement.style.colorScheme = m;
+}
+mql.addEventListener('change', () => { if (S.prefs.mode === 'system') applyTheme(); });
+function hslHex(h) { const f = n => { const k = (n + h / 30) % 12; const a = .75 * Math.min(.55, 1 - .55); const c = .55 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return Math.round(c * 255).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); }
+function hexHue(hex) { const n = parseInt(hex.slice(1), 16); let r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return 0; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return Math.round((h * 60 + 360) % 360); }
+
+/* ---------- small renderers ---------- */
+const cover = (g, cls = '', txt = true) => `<div class="cv ${cls}" style="--h:${g.hue}"><span>${txt ? esc(initials(g.name)) : ''}</span></div>`;
+const avatar = (f, st) => `<div class="av" style="--h:${hashH(f.name)}">${esc(f.name[0].toUpperCase())}${st ? `<i class="st s-${st}"></i>` : ''}</div>`;
+const statusTxt = g => g.installed ? 'Встановлено' : 'Не встановлено';
+const playBtn = (g, cls = 'act') => g.installed
+  ? `<button class="${cls} pri" data-a="play" data-id="${g.id}" title="Грати" aria-label="Грати в ${esc(g.name)}">${I('play', 13)}</button>`
+  : `<button class="${cls}" data-a="install" data-id="${g.id}" title="Завантажити" aria-label="Завантажити ${esc(g.name)}">${I('dl', 14)}</button>`;
+const inCol = (gid, cid) => S.cols.find(c => c.id === cid).games.includes(gid);
+const friendsIn = gid => S.friends.filter(f => f.game === gid || (hashH(f.name + gid) % 4 === 0));
+const dlActive = () => S.dl.cur;
+
+/* ---------- sidebar ---------- */
+function recent() { return S.lib.filter(g => g.last && !g.hidden).sort((a, b) => b.last - a.last).slice(0, 4); }
+function playNext() {
+  const rec = recent().map(g => g.id);
+  const c = S.lib.filter(g => !g.hidden && !rec.includes(g.id) && !S.notInt.includes(g.id)).map(g => {
+    const d = g.last ? (now() - g.last) / DAY : null; const fr = S.friends.filter(f => f.game === g.id).length;
+    let why, score;
+    if (g.update) { why = 'Оновлення v1.4'; score = 3; }
+    else if (fr) { why = `Грають ${fr} ${fr === 1 ? 'друг' : 'друзі'}`; score = 2.5; }
+    else if (!g.last && g.free) { why = 'Забрали, ще не грали'; score = 1.5; }
+    else if (d >= 14) { why = `Не грали ${Math.round(d / 7)} тиж.`; score = 1 + Math.min(d, 60) / 100; }
+    else { why = `Пройдено ${Math.round(g.ach[0] / g.ach[1] * 100)}%`; score = 0.5; }
+    return { g, why, score };
+  });
+  return c.sort((a, b) => b.score - a.score).slice(0, 3);
+}
+const NAV = [{r:'store',t:'Крамниця',i:'store'},{r:'library',t:'Бібліотека',i:'lib'},{r:'friends',t:'Друзі',i:'friends'},{r:'queue',t:'Завантаження',i:'dl'}];
+function renderSB() {
+  const r = route().name, rootR = {sgame:'store', game:'library'}[r] || r;
+  const cur = dlActive(), cg = cur && gById(cur.id);
+  const online = S.friends.filter(f => f.st !== 'off');
+  const qn = S.dl.queue.length + (cur ? 1 : 0);
+  $('#app').classList.toggle('min', S.prefs.sbMin);
+  $('#sb').innerHTML = `
+  <div class="sb-head"><a class="logo" href="#store" title="Лаунчер"><span class="mark">${I('mark', 18)}</span><span class="lbl">LAUNCHER</span></a>
+    <button class="ib sm" data-a="sbtoggle" title="${S.prefs.sbMin ? 'Розгорнути' : 'Згорнути'} панель" aria-label="Згорнути або розгорнути панель">${I(S.prefs.sbMin ? 'right' : 'left', 16)}</button></div>
+  <nav>${NAV.map(n => `<a href="#${n.r}" class="nav ${rootR === n.r ? 'on' : ''}" title="${n.t}">${I(n.i)}<span class="lbl">${n.t}</span>${n.r === 'queue' && qn ? `<span class="badge lbl">${qn}</span>` : ''}</a>`).join('')}</nav>
+  <div class="sec"><div class="sec-t">Нещодавні</div>${recent().map(g => `
+    <div class="mrow" data-a="open" data-id="${g.id}" title="${esc(g.name)}">${cover(g, 'mc')}<div class="mt lbl"><div class="mn">${esc(g.name)}</div><div class="ms">${ago(g.last)}</div></div>${playBtn(g)}</div>`).join('')}</div>
+  ${S.prefs.playNext ? `<div class="sec"><div class="sec-t">Грайте далі</div>${playNext().map(({g, why}) => `
+    <div class="mrow" data-a="open" data-id="${g.id}" title="${esc(g.name)} — ${why}">${cover(g, 'mc')}<div class="mt lbl"><div class="mn">${esc(g.name)}</div><div class="ms">${why}</div></div>
+    <button class="ib sm ni" data-a="notint" data-id="${g.id}" title="Не цікаво" aria-label="Не цікаво">${I('x', 13)}</button>${playBtn(g)}</div>`).join('') || '<div class="ms lbl" style="padding:0 8px">Усе переграно 🙂</div>'}</div>` : ''}
+  <div class="sb-foot">
+    ${cg ? `<div class="dlmini" data-a="go" data-to="queue" title="Завантаження: ${esc(cg.name)}"><div class="ms lbl" style="color:var(--ink);font-weight:600;margin-bottom:6px">${cur.paused ? 'Пауза' : 'Завантаження'}: ${esc(cg.name)}</div><div class="bar"><i id="mbar" style="width:${(cur.done / cur.size * 100).toFixed(1)}%"></i></div><div class="ms lbl" id="mtxt" style="margin-top:5px">${dlText(cur)}</div></div>` : ''}
+    <div><div class="sec-t">Друзі онлайн · ${online.length}</div><div class="avs" data-a="go" data-to="friends" title="Друзі онлайн">${online.slice(0, 5).map(f => avatar(f, f.st)).join('')}</div></div>
+    <div class="me ${r === 'profile' ? 'on' : ''}" data-a="go" data-to="profile" style="cursor:pointer" title="Профіль">${avatar({name: S.prefs.name}, 'online')}<span class="mn" data-a="go" data-to="profile">${esc(S.prefs.name)}</span></div>
+    <div class="concept lbl">Неофіційний концепт-редизайн</div>
+  </div>`;
+}
+function dlText(c) { const pct = Math.floor(c.done / c.size * 100); if (c.paused) return `${pct}% · на паузі`; const sp = S.dl.opts.limit ? 4 : 12; const left = (c.size - c.done) / (c.size * 0.004) * 0.5; return `${pct}% · ${sp} МБ/с · ~${left > 60 ? Math.ceil(left / 60) + ' хв' : Math.ceil(left) + ' с'}`; }
+
+/* ---------- routing ---------- */
+function route() {
+  const h = location.hash.slice(1);
+  if (h.startsWith('game-') && gById(h.slice(5))) return { name: 'game', id: h.slice(5) };
+  if (h.startsWith('store-') && anyById(h.slice(6))) return { name: 'sgame', id: h.slice(6) };
+  if (['store','library','profile','friends','queue','prefs'].includes(h)) return { name: h };
+  return { name: S.prefs.openOn };
+}
+const go = h => { if (location.hash.slice(1) === h) render(); else location.hash = h; };
+let heroT;
+function render() {
+  closePops();
+  const r = route();
+  clearInterval(heroT);
+  renderSB();
+  const v = $('#view');
+  const V = { library, game: () => gamePage(r.id), store, sgame: () => storeGame(r.id), profile, friends, queue: downloads, prefs }[r.name];
+  v.innerHTML = V();
+  if (r.name === 'store') heroT = setInterval(() => { UI.hero = (UI.hero + 1) % 4; moveHero(); }, 6000);
+  if (r.name === 'library' && !UI.libLoaded) { UI.libLoaded = true; setTimeout(() => { if (route().name === 'library') { v.innerHTML = library(); } }, 650); }
+  renderTop(r);
+}
+function renderTop(r) {
+  const g = r.id && anyById(r.id);
+  const T = { library:'Бібліотека', store:'Крамниця', profile:'Профіль', friends:'Друзі', queue:'Завантаження', prefs:'Налаштування' };
+  $('#crumbs').innerHTML = r.name === 'game' ? `<a href="#library">Бібліотека</a> › ${esc(g.name)}` : r.name === 'sgame' ? `<a href="#store">Крамниця</a> › ${esc(g.name)}` : T[r.name];
+  $('#bell').innerHTML = I('bell') + '<i class="dot"></i>';
+  $('#cartb').innerHTML = I('cart') + (S.cart.length ? `<i class="cnt">${S.cart.length}</i>` : '');
+  $('#prefb').innerHTML = I('gear', 19); $('#prefb').classList.toggle('on', r.name === 'prefs');
+  document.title = ($('#crumbs').textContent || 'Лаунчер') + ' — концепт-редизайн';
+}
+
+/* ---------- library ---------- */
+function libBase(tab) {
+  if (tab === 'hidden') return S.lib.filter(g => g.hidden);
+  if (tab === 'all') return S.lib.filter(g => !g.hidden && (S.prefs.showFree || !(g.free && !g.last)));
+  const c = S.cols.find(c => c.id === tab); return c ? c.games.map(gById).filter(g => g && !g.hidden) : [];
+}
+const FILT = [['all','Усі',() => true],['inst','Встановлені',g => g.installed],['notinst','Не встановлені',g => !g.installed],['upd','Є оновлення',g => g.update],['free','Безкоштовні',g => g.free]];
+const SORTS = {last:['Останній запуск',(a, b) => (b.last || 0) - (a.last || 0)],name:['Назва',(a, b) => a.name.localeCompare(b.name, 'uk')],hours:['Час гри',(a, b) => b.hours - a.hours],size:['Розмір',(a, b) => b.size - a.size],added:['Дата додавання',(a, b) => b.added - a.added]};
+function libList() {
+  const L = S.lu; let base = libBase(L.tab);
+  if (L.filter === 'free' && L.tab === 'all') base = S.lib.filter(g => !g.hidden);
+  const f = FILT.find(x => x[0] === L.filter)[2];
+  return base.filter(g => f(g) && (!L.genre || g.genre === L.genre)).sort(SORTS[L.sort][1]);
+}
+function libTabs(sk) {
+  const L = S.lu;
+  if (sk) return `<div class="tabs">${[90, 110, 140, 100].map(w => `<div class="sk" style="width:${w}px;height:16px;margin:12px 0 14px"></div>`).join('')}</div>`;
+  const all = libBase('all').length, hid = S.lib.filter(g => g.hidden).length;
+  return `<div class="tabs" role="tablist">
+    <button class="tab ${L.tab === 'all' ? 'on' : ''}" data-a="libtab" data-t="all">Усі ігри<small>${all}</small></button>
+    ${S.cols.map(c => `<button class="tab ${L.tab === c.id ? 'on' : ''}" data-a="libtab" data-t="${c.id}" data-drop="${c.id}">${esc(c.name)}<small>${c.games.filter(id => gById(id) && !gById(id).hidden).length}</small></button>`).join('')}
+    <button class="newcol" data-a="newcol">${I('plus', 15)} Нова колекція</button>
+    <button class="tab right ${L.tab === 'hidden' ? 'on' : ''}" data-a="libtab" data-t="hidden" title="Приховані ігри">${I('eyeoff', 15)} Приховані<small>${hid}</small></button>
+  </div>`;
+}
+function library() {
+  const sk = !UI.libLoaded;
+  const L = S.lu, col = S.cols.find(c => c.id === L.tab);
+  const cw = {s:'140px', m:'170px', l:'220px'}[S.prefs.card];
+  const base = libBase(L.tab);
+  const bar = `<div class="bar2"><div class="chips">${FILT.map(([k, t, f]) => {
+      const n = (k === 'free' && L.tab === 'all' ? S.lib.filter(g => !g.hidden) : base).filter(f).length;
+      return `<button class="chip ${L.filter === k ? 'on' : ''}" data-a="filter" data-f="${k}">${t} <small>${n}</small></button>`; }).join('')}
+      <button class="chip ${L.genre ? 'on' : ''}" data-a="genre">${L.genre ? esc(L.genre) : 'Жанр'} ${I('down', 14)}</button></div>
+    <span style="flex:1"></span>
+    <button class="sel" data-a="sort">Сортувати: <b>${SORTS[L.sort][0]}</b> ${I('down', 14)}</button>
+    <div class="seg" role="group" aria-label="Вигляд"><button class="${L.view === 'grid' ? 'on' : ''}" data-a="lview" data-v="grid" title="Сітка" aria-label="Сітка">${I('grid', 16)}</button><button class="${L.view === 'list' ? 'on' : ''}" data-a="lview" data-v="list" title="Список" aria-label="Список">${I('list', 16)}</button></div>
+  </div>`;
+  if (sk) return libTabs(true) + bar + `<div class="grid" style="--cw:${cw}">${Array.from({length: 12}, () => `<div><div class="sk" style="aspect-ratio:3/4"></div><div class="sk" style="height:12px;width:70%;margin-top:12px"></div><div class="sk" style="height:10px;width:45%;margin-top:8px"></div></div>`).join('')}</div>`;
+  let head = '';
+  if (col) head = `<div style="display:flex;align-items:baseline;gap:16px;margin:-4px 0 16px;flex-wrap:wrap"><h2 style="margin:0;font-size:24px">${esc(col.name)}</h2>
+     <button class="more" style="margin:0" data-a="rencol">${I('edit', 14)} Перейменувати</button><button class="more" style="margin:0" data-a="delcol">${I('trash', 14)} Видалити колекцію</button></div>`;
+  if (col && !col.games.length) return libTabs() + head + `<div class="empty"><div class="ei">${I('plus', 30)}</div><h3>У колекції поки нема ігор</h3><p class="muted" style="margin:0 0 8px">Перетягни гру на вкладку «${esc(col.name)}» або додай через меню гри (правий клік).</p><div style="display:flex;gap:10px"><button class="btn pri" data-a="libtab" data-t="all" data-tip="1">Додати ігри</button><button class="btn" data-a="libtab" data-t="all">До всіх ігор</button></div></div>`;
+  const list = libList();
+  let body;
+  if (!list.length) body = `<div class="empty"><div class="ei">${I(L.tab === 'hidden' ? 'eye' : 'lib', 30)}</div><h3>${L.tab === 'hidden' ? 'Прихованих ігор нема' : 'Нічого не знайдено'}</h3><p class="muted" style="margin:0 0 8px">${L.tab === 'hidden' ? 'Сховай гру через меню гри, і вона з\u2019явиться тут.' : 'Спробуй змінити фільтри.'}</p>${L.tab === 'hidden' ? '' : '<button class="btn" data-a="resetf">Скинути фільтри</button>'}</div>`;
+  else if (L.view === 'grid') body = `<div class="grid" style="--cw:${cw}">${list.map(g => `
+    <div class="card" draggable="true" data-drag="${g.id}" data-a="open" data-id="${g.id}" data-ctx="${g.id}">
+      ${g.update ? '<span class="tagb">Оновлення</span>' : ''}${cover(g)}
+      <div class="ov">${playBtn(g, 'ib')}<button class="ib" data-a="ctx" data-id="${g.id}" title="Більше" aria-label="Більше дій">${I('dots')}</button></div>
+      <div class="cn">${esc(g.name)}</div><div class="cm">${g.hours ? g.hours + ' год' : 'Ще не грали'} · ${statusTxt(g)}</div></div>`).join('')}</div>`;
+  else {
+    const th = (k, t, c = '') => `<th class="${c}" data-a="sortby" data-s="${k}">${t}${L.sort === k ? ' ↓' : ''}</th>`;
+    body = `<table class="lt"><thead><tr><th style="width:68px"></th>${th('name', 'Назва')}<th class="hm">Колекція</th>${th('hours', 'Час гри', 'num')}${th('last', 'Остання гра', 'hm')}${th('size', 'Розмір', 'num hm')}<th class="hm">Статус</th><th></th></tr></thead><tbody>${list.map(g => {
+      const cs = S.cols.filter(c => c.games.includes(g.id)).map(c => c.name);
+      return `<tr class="r" draggable="true" data-drag="${g.id}" data-a="open" data-id="${g.id}" data-ctx="${g.id}"><td>${cover(g)}</td><td style="font-weight:600">${esc(g.name)}${g.update ? ' <span class="off" style="font-size:10px">Оновлення</span>' : ''}</td><td class="muted hm">${cs.length ? esc(cs.join(', ')) : '—'}</td><td class="num">${g.hours} год</td><td class="hm">${ago(g.last)}</td><td class="num hm">${g.size} ГБ</td><td class="hm ${g.installed ? '' : 'muted'}">${statusTxt(g)}</td><td style="text-align:right">${playBtn(g)}</td></tr>`; }).join('')}</tbody></table>`;
+  }
+  return libTabs() + bar + head + body;
+}
+
+/* ---------- game page ---------- */
+function gamePage(id) {
+  const g = gById(id), fr = friendsIn(id);
+  const cols = S.cols.filter(c => c.games.includes(id));
+  return `<div class="hero">${cover(g, '', false)}${cover(g, 'cover')}<div style="flex:1">
+    <h1>${esc(g.name)}</h1><div class="sub">${esc(g.genre)} · ${statusTxt(g)}${cols.length ? ' · ' + esc(cols.map(c => c.name).join(', ')) : ''}${g.update ? ' · доступне оновлення' : ''}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">${g.installed ? `<button class="btn pri" data-a="play" data-id="${id}" style="padding:0 26px">${I('play', 16)} Грати</button>` : `<button class="btn pri" data-a="install" data-id="${id}">${I('dl', 16)} Встановити · ${g.size} ГБ</button>`}
+    <button class="btn" data-a="ctx" data-id="${id}" aria-label="Більше дій">${I('dots')}</button><button class="btn" data-a="colmenu" data-id="${id}">${I('plus', 16)} До колекції</button></div></div></div>
+  <div class="stats">
+    <div class="stat"><div class="k">${I('clock', 14)} Загальний час</div><div class="v">${g.hours} год</div></div>
+    <div class="stat"><div class="k">${I('play', 12)} Остання сесія</div><div class="v">${g.last ? ago(g.last) : '—'}</div></div>
+    <div class="stat"><div class="k">${I('trophy', 14)} Досягнення</div><div class="v">${g.ach[0]} / ${g.ach[1]}</div></div>
+    <div class="stat"><div class="k">${I('disk', 14)} Розмір на диску</div><div class="v">${g.installed ? g.size + ' ГБ' : '—'}</div></div></div>
+  <div class="two"><div class="box"><h3>Останні оновлення <a class="more" href="#game-${id}" data-a="toast" data-t="Повний список патчноутів — у наступній версії концепту">Усі ${I('right', 14)}</a></h3>
+    ${UPD.map((u, i) => `<div class="upd">${cover({...g, hue: g.hue + i * 30}, '', false)}<div><div class="muted" style="font-size:12px">${u[0]} · ${u[1]}</div><div style="font-weight:600">${u[2]}</div><div class="muted" style="font-size:13px">${['Покращено баланс зброї, виправлено вильоти на старті.','Новий кооперативний режим і подія до кінця сезону.','Швидше завантаження рівнів і менше фризів.'][i]}</div></div></div>`).join('')}</div>
+    <div class="box"><h3>Мої нотатки <span class="more" id="nsave"></span></h3><textarea class="notes" id="notes" data-id="${id}" placeholder="Де зупинився, коди, плани…">${esc(S.notes[id] || '')}</textarea></div></div>
+  <div class="two"><div class="box"><h3>Досягнення · ${g.ach[0]}/${g.ach[1]}</h3><div class="bar"><i style="width:${g.ach[0] / g.ach[1] * 100}%"></i></div>
+    <div class="achs">${ACH.slice(0, 4).map((a, i) => { const got = i < Math.ceil(g.ach[0] / g.ach[1] * 4); return `<div class="ach ${got ? '' : 'lock'}"><div class="ai">${I(got ? 'trophy' : 'lock', 20)}</div><div><div style="font-weight:600;font-size:13px">${a}</div><div class="muted" style="font-size:12px">${[3, 12, 27, 41][i]}% гравців</div></div></div>`; }).join('')}</div></div>
+    <div class="box"><h3>Друзі в цій грі</h3>${fr.length ? fr.slice(0, 4).map(f => `<div class="frow">${avatar(f, f.st)}<div style="flex:1"><div class="fn">${esc(f.name)}</div><div class="muted" style="font-size:12px">${f.game === id ? 'Грає зараз' : (8 + hashH(f.name) % 90) + ' год'}</div></div>${f.game === id ? `<button class="btn sm" data-a="join" data-id="${f.id}">Приєднатися</button>` : ''}</div>`).join('') : '<p class="muted">Ніхто з друзів ще не грав.</p>'}</div></div>`;
+}
+
+/* ---------- store ---------- */
+const owned = id => !!gById(id);
+function priceHTML(s) { if (s.price === 0) return `<span class="off">Безкоштовно</span>`; return s.disc ? `<span class="off">−${s.disc}%</span><span class="old">${fmtP(s.price)}</span><b>${fmtP(finalP(s))}</b>` : `<b>${fmtP(s.price)}</b>`; }
+function store() {
+  const feat = STORE.slice(0, 4), pop = ['s0','s6','s7','s9','s1'].map(sById), free = STORE.filter(s => s.free);
+  const wish = S.wish.map(sById).filter(s => s && !owned(s.id));
+  return `<div class="car" id="car"><div class="slides" id="slides" style="transform:translateX(-${UI.hero * 100}%)">${feat.map(s => `
+    <div class="slide">${cover(s, '', false)}<div><div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.8;margin-bottom:8px">${s.feat}</div><h2>${esc(s.name)}</h2><div style="opacity:.8;margin-bottom:16px">${esc(s.genre)} · ${s.disc ? `<s>${fmtP(s.price)}</s> ` : ''}${fmtP(finalP(s))}</div>
+    <div style="display:flex;gap:10px">${owned(s.id) ? `<a class="btn pri" href="#game-${s.id}">У бібліотеці</a>` : `<a class="btn pri" href="#store-${s.id}">Детальніше</a><button class="btn" style="background:rgba(255,255,255,.92);color:#111;border:0" data-a="wish" data-id="${s.id}">${I(S.wish.includes(s.id) ? 'heartf' : 'heart', 16)} ${S.wish.includes(s.id) ? 'У бажаному' : 'До бажаного'}</button>`}</div></div></div>`).join('')}</div>
+    <div class="dots">${feat.map((s, i) => `<button class="${i === UI.hero ? 'on' : ''}" data-a="hero" data-i="${i}" aria-label="Слайд ${i + 1}"></button>`).join('')}</div></div>
+  <div class="h2">Популярне зараз <a class="more" href="#store" data-a="toast" data-t="Каталог — у наступній версії концепту">Усі ${I('right', 14)}</a></div>
+  <div class="row5">${pop.map(s => `<a class="sc" href="#store-${s.id}">${cover(s)}<div class="cn">${esc(s.name)}</div><div class="price">${owned(s.id) ? '<span class="muted">У бібліотеці</span>' : priceHTML(s)}</div></a>`).join('')}</div>
+  <div class="halves"><div class="box"><h3>Безкоштовно цього тижня</h3><div class="frees">${free.map(s => `<div><a href="#store-${s.id}">${cover(s)}</a><div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div style="flex:1"><div style="font-weight:600">${esc(s.name)}</div><div class="muted" style="font-size:12.5px">Безкоштовно ${s.free}</div></div>${owned(s.id) ? `<button class="btn sm" disabled>${I('check', 15)} Забрано</button>` : `<button class="btn sm pri" data-a="claim" data-id="${s.id}">Забрати</button>`}</div></div>`).join('')}</div></div>
+    <div class="box"><h3>Список бажаного · знижки</h3>${wish.length ? wish.map(s => `<div class="wl" data-a="gostore" data-id="${s.id}">${cover(s)}<div style="flex:1"><div style="font-weight:600">${esc(s.name)}</div><div class="price">${priceHTML(s)}</div></div><button class="btn sm" data-a="addcart" data-id="${s.id}">${S.cart.includes(s.id) ? I('check', 15) + ' У кошику' : 'В кошик'}</button></div>`).join('') : '<p class="muted">Список бажаного порожній. Натисни ♡ на сторінці гри.</p>'}</div></div>`;
+}
+function moveHero() { const s = $('#slides'); if (!s) return; s.style.transform = `translateX(-${UI.hero * 100}%)`; document.querySelectorAll('.car .dots button').forEach((b, i) => b.classList.toggle('on', i === UI.hero)); }
+function storeGame(id) {
+  const s = sById(id) || {...gById(id), price: 0, disc: 0, rating: '4,5', votes: '2 тис.', age: '12+', dev: 'Студія', pub: 'Видавець', date: '2025', tags: [gById(id).genre]};
+  const own = owned(id), f = finalP(s), eds = [['Стандартне', 'Базова гра', f], ['Deluxe', 'Гра + сезонний пропуск', Math.round(f * 1.5)]];
+  const price = s.price ? eds[UI.edition][2] : 0;
+  const fr = friendsIn(id).slice(0, 3);
+  return `<div class="sg"><div>
+    <div class="gal">${cover({...s, hue: s.hue + UI.gal * 28}, '', false)}<button class="nav2" style="left:14px" data-a="gal" data-d="-1" aria-label="Попередній">${I('left')}</button><button class="nav2" style="right:14px" data-a="gal" data-d="1" aria-label="Наступний">${I('right')}</button>${UI.gal === 0 ? `<button class="playb" data-a="toast" data-t="Трейлер — у наступній версії концепту" aria-label="Відтворити трейлер">${I('play', 26)}</button>` : ''}</div>
+    <div class="thumbs">${[0, 1, 2, 3, 4].map(i => `<div class="cv ${i === UI.gal ? 'on' : ''}" style="--h:${s.hue + i * 28}" data-a="galto" data-i="${i}" role="button" aria-label="Кадр ${i + 1}"></div>`).join('')}</div>
+    <div class="h2">Про гру</div><p class="para">«${esc(s.name)}» — ${esc(s.genre.toLowerCase())} про вибір, ризик і дорогу, яку прокладаєш сам. Досліджуй світ, що змінюється від твоїх рішень, збирай команду з друзями в кооперативі та відкривай нові регіони з кожним сезоном. Повна українська локалізація інтерфейсу й субтитрів.</p>
+    <div class="chips" style="margin-top:14px">${s.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>
+    <div class="h2">Системні вимоги <div class="seg" style="margin-left:auto">${['Мінімальні', 'Рекомендовані'].map((t, i) => `<button class="${UI.req === i ? 'on' : ''}" data-a="req" data-i="${i}">${t}</button>`).join('')}</div></div>
+    <div class="box" style="padding:4px 0"><table class="req">${[['ОС', 'Windows 10 64-bit', 'Windows 11 64-bit'], ['Процесор', 'Intel i5-8400 / Ryzen 5 2600', 'Intel i7-10700 / Ryzen 7 3700X'], ["Пам'ять", '16 ГБ', '16 ГБ'], ['Відеокарта', 'GTX 1060 6 ГБ', 'RTX 3060 / RX 6700 XT'], ['Місце', `${s.size} ГБ SSD`, `${s.size} ГБ SSD`]].map(r => `<tr><td>${r[0]}</td><td>${r[1 + UI.req]}</td></tr>`).join('')}</table></div>
+  </div>
+  <aside class="box buy"><h2 style="margin:0;font-size:24px">${esc(s.name)}</h2><div class="muted" style="margin:4px 0 16px;display:flex;align-items:center;gap:5px">${I('star', 14)} ${s.rating} · ${s.votes} оцінок · ${s.age}</div>
+    ${own ? `<div class="kv" style="margin-bottom:10px"><span>Статус</span><b>У вашій бібліотеці</b></div><a class="btn pri" style="width:100%" href="#game-${id}">${I('lib', 16)} Відкрити в бібліотеці</a>` : `
+    ${s.price ? `<div class="sec-t" style="padding:0">Видання</div>${eds.map((e, i) => `<button class="ed ${UI.edition === i ? 'on' : ''}" data-a="edition" data-i="${i}"><span class="radio"></span><span style="flex:1"><b>${e[0]}</b><br><span class="muted" style="font-size:12px">${e[1]}</span></span><b>${fmtP(e[2])}</b></button>`).join('')}` : ''}
+    <div style="display:flex;align-items:center;gap:8px;margin:18px 0 2px">${s.disc && UI.edition === 0 ? `<span class="off">−${s.disc}%</span><span class="old">${fmtP(s.price)}</span>` : ''}<span class="big" style="margin-left:auto">${fmtP(price)}</span></div>
+    ${s.disc ? `<div class="muted" style="font-size:12.5px;margin-bottom:14px">Знижка діє до 2 груд</div>` : '<div style="height:14px"></div>'}
+    ${s.price ? `<button class="btn pri" style="width:100%;height:46px" data-a="buy" data-id="${id}">Купити</button>` : `<button class="btn pri" style="width:100%;height:46px" data-a="claim" data-id="${id}">Забрати безкоштовно</button>`}
+    <div style="display:flex;gap:10px;margin-top:10px">${s.price ? `<button class="btn" style="flex:1" data-a="addcart" data-id="${id}">${S.cart.includes(id) ? I('check', 16) + ' У кошику' : 'В кошик'}</button>` : ''}<button class="btn" ${s.price ? '' : 'style="flex:1"'} data-a="wish" data-id="${id}" title="Список бажаного" aria-label="Список бажаного">${I(S.wish.includes(id) ? 'heartf' : 'heart', 17)}${s.price ? '' : ' До бажаного'}</button></div>`}
+    <div style="border-top:1px solid var(--line);margin:18px 0 10px"></div>
+    ${[['Розробник', s.dev], ['Видавець', s.pub], ['Дата виходу', s.date], ['Платформа', 'Windows'], ['Мова', 'Українська (субтитри)']].map(k => `<div class="kv"><span>${k[0]}</span><span>${esc(k[1])}</span></div>`).join('')}
+    <div style="border-top:1px solid var(--line);margin:12px 0 12px"></div><div style="font-weight:700;margin-bottom:10px">Друзі</div>
+    ${fr.length ? `<div style="display:flex;align-items:center;gap:10px"><div class="avs" style="padding:0">${fr.map(f => avatar(f)).join('')}</div><span class="muted" style="font-size:13px;margin-left:8px">${fr.length} ${fr.length === 1 ? 'друг має' : 'друзі мають'} цю гру</span></div>` : '<div class="muted" style="font-size:13px">Ніхто з друзів ще не має гри</div>'}
+    <div class="muted" style="font-size:13px;margin-top:10px">${esc((S.friends[4] || S.friends[0] || {name: 'Друг'}).name)} — гра у списку бажаного</div>
+  </aside></div>`;
+}
+
+/* ---------- profile ---------- */
+function profile() {
+  const played = S.lib.filter(g => g.last), hours = S.lib.reduce((a, g) => a + g.hours, 0), ach = S.lib.reduce((a, g) => a + g.ach[0], 0);
+  const done = S.cols.find(c => c.name === 'Пройдено');
+  const months = [40, 55, 30, 70, 45, 20, 60, 85, 50, 65, 75, 35].map(v => Math.round(v * hours / 630));
+  const mx = Math.max(...months);
+  const M = ['Січ', 'Лют', 'Бер', 'Кві', 'Тра', 'Чер', 'Лип', 'Сер', 'Вер', 'Жов', 'Лис', 'Гру'];
+  const top = [...S.lib].sort((a, b) => b.hours - a.hours).slice(0, 5);
+  return `<div class="pf">${avatar({name: S.prefs.name}, 'online')}<div style="flex:1"><h1 style="margin:0;font-size:28px">${esc(S.prefs.name)}</h1><div class="muted">Онлайн · ${S.lib.length} ігор · ${S.friends.length} друзів</div></div><a class="btn" href="#prefs" data-a="prefsec" data-s="account">${I('edit', 16)} Редагувати профіль</a></div>
+  <div class="stats"><div class="stat"><div class="k">${I('clock', 14)} Час за рік</div><div class="v">${hours} год</div></div><div class="stat"><div class="k">${I('play', 12)} Ігор запущено</div><div class="v">${played.length}</div></div><div class="stat"><div class="k">${I('trophy', 14)} Досягнень</div><div class="v">${ach}</div></div><div class="stat"><div class="k">${I('check', 14)} Ігор пройдено</div><div class="v">${done ? done.games.length : 0}</div></div></div>
+  <div class="two"><div class="box"><h3>Ігровий час за місяцями</h3><div class="chart">${months.map((v, i) => `<div class="c"><i style="height:${(v / mx * 100).toFixed(0)}%"><b>${v} год</b></i><span>${M[i]}</span></div>`).join('')}</div></div>
+  <div class="box"><h3>Топ ігор за часом</h3>${top.map(g => `<div class="top5" data-a="open" data-id="${g.id}">${cover(g)}<span style="flex:1">${esc(g.name)}</span><span class="muted">${g.hours} год</span></div>`).join('')}</div></div>
+  <div class="box" style="margin-top:20px"><h3>Остання активність</h3>${S.activity.slice(0, 6).map(a => `<div class="act-row"><div class="ach"><div class="ai" style="width:34px;height:34px">${I(a.ic, 16)}</div></div><span style="flex:1">${esc(a.t)}</span><span class="muted" style="font-size:13px;white-space:nowrap">${ago(a.ts)}</span></div>`).join('')}</div>`;
+}
+const log = (ic, t) => { S.activity.unshift({ts: now(), ic, t}); S.activity = S.activity.slice(0, 30); };
+
+/* ---------- friends ---------- */
+function friends() {
+  const t = S.ft, q = UI.fq.toLowerCase();
+  const match = f => !q || f.name.toLowerCase().includes(q);
+  const tabs = [['all', 'Усі друзі', S.friends.length], ['online', 'Онлайн', S.friends.filter(f => f.st !== 'off').length], ['reqs', 'Запити', S.reqs.length], ['blocked', 'Заблоковані', S.blocked.length]];
+  const row = f => { const gg = f.game && gById(f.game);
+    const sub = f.st === 'game' ? `Грає в «${esc(gg ? gg.name : '…')}» · ${esc(f.sub)}` : f.st === 'online' ? `У мережі · ${esc(f.sub)}` : 'Онлайн ' + ago(f.last);
+    return `<div class="fr s-${f.st}">${avatar(f, f.st)}<div style="flex:1"><div class="fn">${esc(f.name)}</div><div class="muted" style="font-size:12.5px">${sub}</div></div>
+      <button class="btn sm" data-a="chat" data-id="${f.id}" title="Написати" aria-label="Написати ${esc(f.name)}">${I('chat', 16)}</button>
+      ${f.st === 'game' ? `<button class="btn sm pri" data-a="join" data-id="${f.id}">Приєднатися</button>` : f.st === 'online' ? `<button class="btn sm" data-a="invite" data-id="${f.id}">Запросити в гру</button>` : ''}
+      <button class="ib sm" data-a="fmenu" data-id="${f.id}" aria-label="Більше">${I('dots', 16)}</button></div>`; };
+  let main;
+  if (t === 'reqs') main = S.reqs.length ? S.reqs.map(r => `<div class="fr">${avatar(r)}<div style="flex:1"><div class="fn">${esc(r.name)}</div><div class="muted" style="font-size:12.5px">${esc(r.why)}</div></div><button class="btn sm pri" data-a="accept" data-id="${r.id}">${I('check', 15)} Прийняти</button><button class="btn sm" data-a="decline" data-id="${r.id}">Відхилити</button></div>`).join('') : '<div class="empty"><h3>Нових запитів нема</h3></div>';
+  else if (t === 'blocked') main = S.blocked.length ? S.blocked.map(b => `<div class="fr">${avatar(b)}<div style="flex:1" class="fn">${esc(b.name)}</div><button class="btn sm" data-a="unblock" data-id="${b.id}">Розблокувати</button></div>`).join('') : '<div class="empty"><h3>Нікого не заблоковано</h3></div>';
+  else {
+    const list = S.friends.filter(match).filter(f => t === 'all' || f.st !== 'off');
+    const G = [['game', 'У грі'], ['online', 'Онлайн'], ['off', 'Не в мережі']].map(([k, n]) => { const l = list.filter(f => f.st === k); return l.length ? `<div class="grp">${n} · ${l.length}</div>${l.map(row).join('')}` : ''; }).join('');
+    main = G || `<div class="empty"><h3>Нікого не знайдено</h3><p class="muted">Спробуй інше ім'я.</p></div>`;
+  }
+  const feed = [[FRIENDS0[0], 'нове досягнення у «Зоряний дрейф»', '20 хв'], [FRIENDS0[4], '«Неонова траса» у списку бажаного', '1 год'], [FRIENDS0[1], 'перший запуск «Нічний курʼєр»', '3 год'], [FRIENDS0[5], '«Сад механізмів» пройдено', 'вчора']];
+  return `<div class="tabs" style="gap:22px">${tabs.map(([k, n, c]) => `<button class="tab ${t === k ? 'on' : ''}" data-a="ftab" data-t="${k}">${n}${c ? `<small>${c}</small>` : ''}</button>`).join('')}
+    <span style="margin-left:auto;display:flex;gap:10px;margin-bottom:6px"><input class="field" id="fq" placeholder="Пошук серед друзів…" value="${esc(UI.fq)}" style="width:220px;border-radius:18px" aria-label="Пошук серед друзів"><button class="btn sm pri" style="height:36px" data-a="addfriend">${I('plus', 15)} Додати друга</button></span></div>
+  <div class="two" style="margin-top:0"><div id="flist">${main}</div><div style="display:flex;flex-direction:column;gap:16px">
+    <div class="box"><h3>Запити в друзі · ${S.reqs.length}</h3>${S.reqs.length ? S.reqs.map(r => `<div class="frow">${avatar(r)}<div style="flex:1"><div class="fn">${esc(r.name)}</div><div class="muted" style="font-size:12px">${esc(r.why)}</div></div><button class="act pri" style="width:32px;height:30px" data-a="accept" data-id="${r.id}" aria-label="Прийняти">${I('check', 15)}</button><button class="act" style="width:32px;height:30px" data-a="decline" data-id="${r.id}" aria-label="Відхилити">${I('x', 14)}</button></div>`).join('') : '<p class="muted" style="margin:0">Запитів нема.</p>'}</div>
+    <div class="box"><h3>Можливо, знайомі</h3>${S.sugg.map(p => `<div class="frow">${avatar(p)}<div style="flex:1"><div class="fn">${esc(p.name)}</div><div class="muted" style="font-size:12px">${esc(p.why)}</div></div>${p.sent ? '<button class="btn sm" disabled>Надіслано</button>' : `<button class="btn sm" data-a="suggest" data-id="${p.id}">${I('plus', 14)} Додати</button>`}</div>`).join('')}</div>
+    <div class="box"><h3>Активність друзів</h3>${feed.map(([f, a, w]) => `<div class="frow">${avatar(f)}<div style="flex:1"><div class="fn" style="font-size:13px">${esc(f.name)}</div><div class="muted" style="font-size:12px">${esc(a)}</div></div><span class="muted" style="font-size:12px">${w}</span></div>`).join('')}</div>
+  </div></div>`;
+}
+
+/* ---------- downloads ---------- */
+function downloads() {
+  const D = S.dl, c = D.cur, cg = c && gById(c.id);
+  const inst = S.lib.filter(g => g.installed).reduce((a, g) => a + g.size, 0), other = 182, tot = 1000, free = tot - inst - other;
+  return `<div class="two" style="margin-top:0;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)"><div>
+    ${cg ? `<div class="cur">${cover(cg)}<div style="flex:1"><div class="muted" style="font-size:12px;font-weight:600">${c.paused ? 'На паузі' : esc(c.kind)}</div><div style="font-size:22px;font-weight:700;margin-bottom:12px">${esc(cg.name)}</div>
+      <div class="bar" style="height:10px"><i id="cbar" style="width:${(c.done / c.size * 100).toFixed(1)}%"></i></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap"><span class="muted" id="ctxt" style="flex:1">${curText(c)}</span>
+      <button class="btn sm" data-a="dlpause">${I(c.paused ? 'play' : 'pause', 15)} ${c.paused ? 'Продовжити' : 'Пауза'}</button><button class="btn sm" data-a="dlcancel">Скасувати</button></div></div></div>`
+      : `<div class="empty" style="padding:40px"><div class="ei">${I('dl', 30)}</div><h3>Зараз нічого не завантажується</h3><p class="muted" style="margin:0">Обери гру в бібліотеці й натисни «Встановити».</p></div>`}
+    <div class="h2">Черга <span class="muted" style="font-size:13px;font-weight:400">${D.queue.length}</span>${D.queue.length > 1 ? '<span class="more">Перетягни, щоб змінити порядок</span>' : ''}</div>
+    <div id="queue">${D.queue.length ? D.queue.map((q, i) => { const g = gById(q.id); return `<div class="q" draggable="true" data-qi="${i}"><span class="handle" title="Перетягнути">${I('grip', 18)}</span>${cover(g)}<div style="flex:1"><div style="font-weight:600">${esc(g.name)}</div><div class="muted" style="font-size:12.5px">${esc(q.kind)} · ${q.size} ГБ</div></div><button class="btn sm" data-a="dlnow" data-i="${i}">Почати зараз</button><button class="ib sm" data-a="dlrm" data-i="${i}" title="Прибрати з черги" aria-label="Прибрати з черги">${I('x', 14)}</button></div>`; }).join('') : '<p class="muted">Черга порожня.</p>'}</div>
+    <div class="h2">Завершені ${D.done.length ? '<button class="more" data-a="dlclear">Очистити</button>' : ''}</div>
+    ${D.done.length ? D.done.map(d => { const g = gById(d.id); return g ? `<div class="q">${cover(g)}<div style="flex:1"><div style="font-weight:600">${esc(g.name)}</div><div class="muted" style="font-size:12.5px">${esc(d.kind)} · ${ago(d.ts).replace('год тому', 'год тому')}</div></div>${playBtn(g)}</div>` : ''; }).join('') : '<p class="muted">Поки нічого.</p>'}
+  </div><div style="display:flex;flex-direction:column;gap:16px">
+    <div class="box"><h3>Місце на диску</h3><div class="kv"><span>Диск C:</span><b>${free} ГБ вільно з 1 ТБ</b></div>
+      <div class="disk"><i style="width:${inst / tot * 100}%;background:var(--accent)"></i><i style="width:${other / tot * 100}%;background:var(--muted)"></i></div>
+      <div class="lg"><i style="background:var(--accent)"></i><span>Ігри з лаунчера</span><span>${inst} ГБ</span></div><div class="lg"><i style="background:var(--muted)"></i><span>Інше</span><span>${other} ГБ</span></div><div class="lg"><i style="background:var(--ph)"></i><span>Вільно</span><span>${free} ГБ</span></div></div>
+    <div class="box" style="padding:6px 0"><h3 style="padding:12px 20px 0">Налаштування</h3>${[['limit', 'Обмежити швидкість', 'До 4 МБ/с'], ['auto', 'Оновлювати автоматично', ''], ['night', 'Качати лише вночі', 'з 01:00 до 07:00'], ['pauseGame', 'Пауза під час гри', '']].map(([k, t, s]) => `<div class="prow"><div class="pl">${t}${s ? `<small>${s}</small>` : ''}</div><button class="tg ${D.opts[k] ? 'on' : ''}" data-a="dlopt" data-k="${k}" role="switch" aria-checked="${D.opts[k]}" aria-label="${t}"></button></div>`).join('')}</div>
+  </div></div>`;
+}
+const curText = c => { const pct = (c.done / c.size * 100).toFixed(0); return `${pct}% · ${c.done.toFixed(1).replace('.', ',')} з ${c.size} ГБ` + (c.paused ? '' : ` · ${S.dl.opts.limit ? 4 : 12} МБ/с · ${dlText(c).split('· ~')[1] ? 'залишилось ~' + dlText(c).split('· ~')[1] : ''}`); };
+function tickDL() {
+  const c = S.dl.cur; if (!c || c.paused) return;
+  c.done = Math.min(c.size, c.done + c.size * (S.dl.opts.limit ? 0.0015 : 0.004));
+  if (c.done >= c.size) {
+    const g = gById(c.id); g.installed = true; if (/Оновл/.test(c.kind)) g.update = false;
+    S.dl.done.unshift({id: c.id, kind: /Оновл/.test(c.kind) ? 'Оновлено' : 'Встановлено', ts: now()});
+    log(/Оновл/.test(c.kind) ? 'refresh' : 'dl', `«${g.name}» ${/Оновл/.test(c.kind) ? 'оновлено' : 'встановлено'}`);
+    toast(`«${g.name}» ${/Оновл/.test(c.kind) ? 'оновлено' : 'встановлено'}. Можна грати!`);
+    nextDL(); save(); render(); return;
+  }
+  const p = (c.done / c.size * 100).toFixed(1) + '%';
+  ['#mbar', '#cbar'].forEach(s => { const e = $(s); if (e) e.style.width = p; });
+  const m = $('#mtxt'); if (m) m.textContent = dlText(c);
+  const t = $('#ctxt'); if (t) t.textContent = curText(c);
+}
+function nextDL() { const n = S.dl.queue.shift(); S.dl.cur = n ? {...n, done: n.done || 0, paused: false} : null; }
+setInterval(tickDL, 500);
+setInterval(save, 5000);
+
+/* ---------- settings ---------- */
+const PS = [['general', 'Загальні', 'gear'], ['account', 'Обліковий запис', 'user'], ['dls', 'Завантаження', 'dl'], ['notif', 'Сповіщення', 'bell'], ['privacy', 'Конфіденційність', 'shield'], ['lang', 'Мова й регіон', 'globe'], ['about', 'Про програму', 'info']];
+const tg = (a, k, on, label) => `<button class="tg ${on ? 'on' : ''}" data-a="${a}" data-k="${k}" role="switch" aria-checked="${!!on}" aria-label="${label}"></button>`;
+const prow = (t, sub, ctl) => `<div class="prow"><div class="pl">${t}${sub ? `<small>${sub}</small>` : ''}</div>${ctl}</div>`;
+const segP = (k, opts, cur) => `<div class="seg">${opts.map(([v, t]) => `<button class="${cur === v ? 'on' : ''}" data-a="pset" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+function prefs() {
+  const p = S.prefs, sec = S.ps;
+  let body = '';
+  if (sec === 'general') {
+    const custom = !SWATCH.includes(p.accent.toLowerCase());
+    body = `<div class="pg"><h2>Запуск</h2><div class="pbox">
+      ${prow('Запускати разом із системою', '', tg('ptog', 'autostart', p.autostart, 'Запускати разом із системою'))}
+      ${prow('Згортати в трей при закритті', 'Завантаження продовжаться у фоні', tg('ptog', 'tray', p.tray, 'Згортати в трей'))}
+      ${prow('Відкривати при запуску', '', `<select class="field" data-a="psel" data-k="openOn" aria-label="Відкривати при запуску">${[['library', 'Бібліотека'], ['store', 'Крамниця'], ['friends', 'Друзі']].map(([v, t]) => `<option value="${v}" ${p.openOn === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`)}</div></div>
+    <div class="pg"><h2>Вигляд</h2><div class="pbox">
+      ${prow('Тема', '', segP('mode', [['dark', 'Темна'], ['light', 'Світла'], ['system', 'Системна']], p.mode))}
+      <div class="prow" style="flex-direction:column;align-items:stretch;gap:14px"><div class="pl">Колір акценту<small>Кнопки, активні вкладки, прогрес і виділення. Обери з палітри або задай свій.</small></div>
+        <div class="sw" role="radiogroup" aria-label="Палітра">${SWATCH.map(c => `<button style="--c:${c}" class="${p.accent.toLowerCase() === c ? 'on' : ''}" data-a="accent" data-c="${c}" role="radio" aria-checked="${p.accent.toLowerCase() === c}" aria-label="Колір ${c}" title="${c}">${p.accent.toLowerCase() === c ? `<span style="color:${lum(c) > .5 ? '#111' : '#fff'};display:grid">${I('check', 16)}</span>` : ''}</button>`).join('')}</div>
+        <div><div class="muted" style="font-size:12.5px;margin-bottom:8px">Відтінок</div><input type="range" class="hue" id="hue" min="0" max="359" value="${hexHue(p.accent)}" aria-label="Відтінок кольору"></div>
+        <div class="picker"><input type="color" id="cpick" value="${p.accent}" aria-label="Палітра кольорів"><input type="text" id="chex" value="${p.accent.toUpperCase()}" maxlength="7" aria-label="HEX-код кольору"><span class="muted" style="font-size:12.5px">${custom ? 'Свій колір' : 'Відкрий палітру або введи HEX-код'}</span><button class="more" data-a="accent" data-c="#2f7bf5">Скинути</button></div></div>
+      <div class="preview"><span class="muted" style="font-size:12.5px;width:100%">Попередній перегляд</span><button class="btn pri sm">${I('play', 13)} Грати</button><span class="chip on">Обране</span><span class="off">−30%</span><div class="bar" style="width:140px"><i style="width:62%"></i></div><button class="tg on" tabindex="-1" aria-hidden="true"></button></div></div></div>
+    <div class="pg"><h2>Бібліотека та панель</h2><div class="pbox">
+      ${prow('Показувати «Грайте далі»', 'Рекомендації з бібліотеки в лівій панелі', tg('ptog', 'playNext', p.playNext, 'Показувати Грайте далі'))}
+      ${prow('Показувати безкоштовні ігри в бібліотеці', 'Ігри з роздач, які ви ще не запускали', tg('ptog', 'showFree', p.showFree, 'Показувати безкоштовні ігри'))}
+      ${prow('Згорнута ліва панель', '', tg('ptog', 'sbMin', p.sbMin, 'Згорнута ліва панель'))}
+      ${prow('Розмір карток у бібліотеці', '', segP('card', [['s', 'Малі'], ['m', 'Середні'], ['l', 'Великі']], p.card))}
+      ${prow('Тека встановлення', '', `<span style="display:flex;gap:8px"><input class="field" value="${esc(p.folder)}" id="folder" style="width:220px" aria-label="Тека встановлення"><button class="btn sm" style="height:36px" data-a="savefolder">Змінити</button></span>`)}
+      ${S.notInt.length ? prow('Приховані з «Грайте далі»', `${S.notInt.length} ігор позначено «Не цікаво»`, '<button class="btn sm" data-a="resetni">Повернути</button>') : ''}</div></div>
+    <button class="more" style="margin:16px 0 0" data-a="resetall">Скинути всі налаштування й дані концепту</button>`;
+  } else if (sec === 'account') {
+    body = `<div class="pg"><h2>Обліковий запис</h2><div class="pbox">${prow('Нікнейм', 'Відображається друзям і в профілі', `<span style="display:flex;gap:8px"><input class="field" id="nick" value="${esc(p.name)}" maxlength="20" aria-label="Нікнейм"><button class="btn sm pri" style="height:36px" data-a="savenick">Зберегти</button></span>`)}${prow('Електронна пошта', 'Демо-концепт: дані не зберігаються на сервері', '<span class="muted">player@example.com</span>')}${prow('Двофакторна автентифікація', '', '<span class="off">Увімкнено</span>')}</div></div>`;
+  } else if (sec === 'dls') {
+    body = `<div class="pg"><h2>Завантаження</h2><div class="pbox">${[['limit', 'Обмежити швидкість', 'До 4 МБ/с'], ['auto', 'Оновлювати автоматично', ''], ['night', 'Качати лише вночі', 'з 01:00 до 07:00'], ['pauseGame', 'Пауза під час гри', '']].map(([k, t, s]) => prow(t, s, tg('dlopt', k, S.dl.opts[k], t))).join('')}</div></div>`;
+  } else if (sec === 'notif') {
+    body = `<div class="pg"><h2>Сповіщення</h2><div class="pbox">${[['friends', 'Друзі онлайн і запрошення'], ['sales', 'Знижки зі списку бажаного'], ['updates', 'Оновлення ігор'], ['sound', 'Звук сповіщень']].map(([k, t]) => prow(t, '', tg('pnest', 'notif.' + k, p.notif[k], t))).join('')}</div></div>`;
+  } else if (sec === 'privacy') {
+    body = `<div class="pg"><h2>Конфіденційність</h2><div class="pbox">${[['online', 'Показувати мій статус онлайн'], ['library', 'Друзі бачать мою бібліотеку'], ['activity', 'Друзі бачать мою активність']].map(([k, t]) => prow(t, '', tg('pnest', 'privacy.' + k, p.privacy[k], t))).join('')}</div></div>`;
+  } else if (sec === 'lang') {
+    body = `<div class="pg"><h2>Мова й регіон</h2><div class="pbox">${prow('Мова інтерфейсу', '', `<select class="field" data-a="psel" data-k="lang" aria-label="Мова інтерфейсу">${['Українська', 'English'].map(l => `<option ${p.lang === l ? 'selected' : ''}>${l}</option>`).join('')}</select>`)}${prow('Регіон магазину', 'Впливає на ціни й валюту', `<select class="field" data-a="psel" data-k="region" aria-label="Регіон">${['Україна', 'США'].map(l => `<option ${p.region === l ? 'selected' : ''}>${l}</option>`).join('')}</select>`)}</div></div>`;
+  } else {
+    body = `<div class="pg"><h2>Про програму</h2><div class="pbox" style="padding:20px"><p style="margin-top:0"><b>Концепт-редизайн лаунчера</b> — навчальний проєкт. Неофіційний: не пов'язаний з Epic Games і не має доступу до справжніх акаунтів, покупок чи завантажень.</p><p class="muted" style="margin-bottom:0">Що змінено: колекції та керування ними в бібліотеці, «Грайте далі» з причинами, трекер активності на сторінці гри, корисна ліва панель, глобальний пошук (Ctrl K), окрема сторінка завантажень, налаштування з палітрою кольорів. Усі дані — вигадані, зберігаються лише у вашому браузері.</p></div></div>`;
+  }
+  return `<div class="pset"><nav class="pmenu">${PS.map(([k, t, i]) => `<button class="${sec === k ? 'on' : ''}" data-a="prefsec" data-s="${k}">${I(i, 17)} ${t}</button>`).join('')}</nav><div>${body}</div></div>`;
+}
+
+/* ---------- overlays ---------- */
+const layer = $('#layer');
+function closePops() { layer.innerHTML = ''; $('#qres').hidden = true; }
+function place(el, x, y) {
+  layer.appendChild(el);
+  const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+  el.style.left = Math.max(8, Math.min(x, W - r.width - 8)) + 'px';
+  el.style.top = Math.max(8, (y + r.height > H - 8 ? y - r.height : y)) + 'px';
+  if (x + r.width + 240 > W) el.querySelectorAll('.subm').forEach(s => s.classList.add('flip'));
+}
+function menuHTML(items) { return items.map(it => it === '-' ? '<hr>' : `<${it.sub ? 'div tabindex="0"' : 'button'} class="mi ${it.danger ? 'danger' : ''} ${it.sub ? 'has' : ''}" ${it.a ? `data-a="${it.a}"` : ''} ${Object.entries(it.d || {}).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')}>${it.ck !== undefined ? `<span class="ck">${it.ck ? I('check', 15) : ''}</span>` : it.i ? I(it.i, 16) : ''}${esc(it.t)}${it.r ? `<span class="r">${it.r}</span>` : ''}${it.sub ? `<span class="r">${I('right', 14)}</span><div class="pop menu subm">${menuHTML(it.sub)}</div>` : ''}</${it.sub ? 'div' : 'button'}>`).join(''); }
+function openMenu(items, x, y) { closePops(); const el = document.createElement('div'); el.className = 'pop menu'; el.innerHTML = menuHTML(items); place(el, x, y); }
+const anchor = el => { const r = el.getBoundingClientRect(); return [r.left, r.bottom + 6]; };
+const colSub = id => [...S.cols.map(c => ({t: c.name, ck: c.games.includes(id), a: 'togcol', d: {id, c: c.id}})), '-', {t: 'Нова колекція', i: 'plus', a: 'newcol', d: {id}}];
+function gameMenu(id, x, y) {
+  const g = gById(id);
+  openMenu([g.installed ? {t: 'Грати', i: 'play', a: 'play', d: {id}} : {t: `Встановити · ${g.size} ГБ`, i: 'dl', a: 'install', d: {id}},
+    {t: 'Додати в колекцію', i: 'plus', sub: colSub(id)}, {t: 'Відкрити сторінку гри', i: 'info', a: 'open', d: {id}}, {t: 'Сторінка в крамниці', i: 'store', a: 'gostore', d: {id}}, '-',
+    ...(g.update && g.installed ? [{t: 'Оновити зараз', i: 'refresh', a: 'doupdate', d: {id}}] : []),
+    ...(g.installed ? [{t: 'Перевірити файли', i: 'shield', a: 'verify', d: {id}}, {t: 'Відкрити теку гри', i: 'folder', a: 'folder', d: {id}}] : []),
+    {t: g.hidden ? 'Показати гру' : 'Приховати гру', i: g.hidden ? 'eye' : 'eyeoff', a: 'hide', d: {id}},
+    ...(g.installed ? ['-', {t: 'Видалити з диска', i: 'trash', a: 'uninstall', d: {id}, danger: true}] : [])], x, y);
+}
+function modal(title, body, acts) { closePops(); const el = document.createElement('div'); el.className = 'scrim'; el.dataset.a = 'scrim';
+  el.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${body}<div class="acts">${acts}</div></div>`;
+  layer.appendChild(el); const f = el.querySelector('input,textarea,.btn.pri'); f && f.focus(); }
+function toast(t) { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; $('#toasts').appendChild(e); setTimeout(() => e.remove(), 3200); }
+function popAt(btn, html, w = 320) { closePops(); const el = document.createElement('div'); el.className = 'pop'; el.style.width = w + 'px'; el.innerHTML = html; const r = btn.getBoundingClientRect(); place(el, r.right - w, r.bottom + 6); }
+
+/* ---------- search ---------- */
+const qEl = $('#q'), qres = $('#qres');
+let qSel = -1;
+function search() {
+  const q = qEl.value.trim().toLowerCase();
+  if (!q) { qres.hidden = true; return; }
+  const L = S.lib.filter(g => g.name.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q)).slice(0, 5);
+  const St = STORE.filter(s => !owned(s.id) && (s.name.toLowerCase().includes(q) || s.genre.toLowerCase().includes(q))).slice(0, 4);
+  const F = S.friends.filter(f => f.name.toLowerCase().includes(q)).slice(0, 4);
+  let h = '';
+  if (L.length) h += `<div class="qg">Бібліотека</div>` + L.map(g => `<a class="qi" href="#game-${g.id}">${cover(g)}<span style="flex:1">${esc(g.name)}</span><span class="muted" style="font-size:12px">${statusTxt(g)}</span></a>`).join('');
+  if (St.length) h += `<div class="qg">Крамниця</div>` + St.map(s => `<a class="qi" href="#store-${s.id}">${cover(s)}<span style="flex:1">${esc(s.name)}</span><span class="price" style="margin:0">${priceHTML(s)}</span></a>`).join('');
+  if (F.length) h += `<div class="qg">Друзі</div>` + F.map(f => `<a class="qi" href="#friends" data-a="fsearch" data-n="${esc(f.name)}">${avatar(f, f.st)}<span style="flex:1">${esc(f.name)}</span><span class="muted" style="font-size:12px">${f.st === 'off' ? 'не в мережі' : f.st === 'game' ? 'у грі' : 'онлайн'}</span></a>`).join('');
+  qres.innerHTML = h || `<div class="qg">Нічого не знайдено за «${esc(qEl.value)}»</div>`;
+  qres.hidden = false; qSel = -1;
+}
+qEl.addEventListener('input', search);
+qEl.addEventListener('focus', search);
+qEl.addEventListener('keydown', e => {
+  const items = [...qres.querySelectorAll('.qi')];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); qSel = (qSel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items.forEach((it, i) => it.classList.toggle('on', i === qSel)); }
+  if (e.key === 'Enter' && items.length) { (items[qSel] || items[0]).click(); }
+  if (e.key === 'Escape') { qEl.blur(); qres.hidden = true; }
+});
+qres.addEventListener('click', () => { setTimeout(() => { qres.hidden = true; qEl.value = ''; qEl.blur(); }, 0); });
+
+/* ---------- actions ---------- */
+function addToLib(s, free) {
+  if (owned(s.id)) return;
+  S.lib.push({id: s.id, name: s.name, genre: s.genre, hue: s.hue, hours: 0, last: null, installed: false, size: s.size, ach: [0, 30], update: false, free: !!free, hidden: false, added: S.lib.length});
+  S.cart = S.cart.filter(x => x !== s.id); S.wish = S.wish.filter(x => x !== s.id);
+  log(free ? 'plus' : 'store', `«${s.name}» ${free ? 'забрано безкоштовно' : 'придбано'}`);
+}
+function install(id) {
+  const g = gById(id); if (g.installed) return;
+  if ((S.dl.cur && S.dl.cur.id === id) || S.dl.queue.some(q => q.id === id)) { toast('Гра вже в черзі завантажень'); return; }
+  const it = {id, kind: 'Встановлення', size: g.size};
+  if (!S.dl.cur) S.dl.cur = {...it, done: 0, paused: false}; else S.dl.queue.push(it);
+  toast(`«${g.name}» додано в завантаження`);
+}
+const A = {
+  go: d => go(d.to),
+  open: d => go('game-' + d.id),
+  gostore: d => go('store-' + d.id),
+  sbtoggle: () => { S.prefs.sbMin = !S.prefs.sbMin; },
+  play: d => { const g = gById(d.id); g.last = now(); toast(`Запускаємо «${g.name}»…`); log('play', `Запущено «${g.name}»`); },
+  install: d => install(d.id),
+  notint: d => { S.notInt.push(d.id); toast('Гаразд, більше не пропонуватимемо цю гру'); },
+  ctx: (d, el) => { const [x, y] = anchor(el); gameMenu(d.id, x, y); return 'keep'; },
+  colmenu: (d, el) => { const [x, y] = anchor(el); openMenu(colSub(d.id), x, y); return 'keep'; },
+  togcol: d => { const c = S.cols.find(c => c.id === d.c), g = gById(d.id); if (c.games.includes(d.id)) { c.games = c.games.filter(x => x !== d.id); toast(`Прибрано з «${c.name}»`); } else { c.games.push(d.id); toast(`«${g.name}» додано до «${c.name}»`); log('plus', `«${g.name}» додано до колекції «${c.name}»`); } },
+  newcol: d => { modal('Нова колекція', `<p class="muted" style="margin:0">Назви колекцію, наприклад «Ретро» або «На вихідні».</p><input class="field" id="m-in" maxlength="28" placeholder="Назва колекції">`, `<button class="btn" data-a="close">Скасувати</button><button class="btn pri" data-a="newcolok" ${d.id ? `data-id="${d.id}"` : ''}>Створити</button>`); return 'keep'; },
+  newcolok: d => { const n = $('#m-in').value.trim(); if (!n) { $('#m-in').focus(); return 'keep'; } const c = {id: 'c' + Date.now(), name: n, games: d.id ? [d.id] : []}; S.cols.push(c); S.lu.tab = c.id; S.lu.filter = 'all'; S.lu.genre = ''; toast(`Колекцію «${n}» створено`); if (route().name !== 'library') go('library'); },
+  rencol: () => { const c = S.cols.find(c => c.id === S.lu.tab); modal('Перейменувати колекцію', `<input class="field" id="m-in" maxlength="28" value="${esc(c.name)}">`, `<button class="btn" data-a="close">Скасувати</button><button class="btn pri" data-a="rencolok">Зберегти</button>`); return 'keep'; },
+  rencolok: () => { const n = $('#m-in').value.trim(); if (!n) return 'keep'; S.cols.find(c => c.id === S.lu.tab).name = n; },
+  delcol: () => { const c = S.cols.find(c => c.id === S.lu.tab); modal('Видалити колекцію?', `<p class="muted" style="margin:0">Колекцію «${esc(c.name)}» буде видалено. Самі ігри залишаться в бібліотеці.</p>`, `<button class="btn" data-a="close">Скасувати</button><button class="btn pri" data-a="delcolok">Видалити</button>`); return 'keep'; },
+  delcolok: () => { const c = S.cols.find(c => c.id === S.lu.tab); S.cols = S.cols.filter(x => x !== c); S.lu.tab = 'all'; toast(`Колекцію «${c.name}» видалено`); },
+  libtab: d => { S.lu.tab = d.t; if (d.tip) toast('Перетягни гру на вкладку колекції або скористайся меню гри'); },
+  filter: d => { S.lu.filter = d.f; },
+  genre: (d, el) => { const [x, y] = anchor(el); openMenu([{t: 'Усі жанри', ck: !S.lu.genre, a: 'setgenre', d: {g: ''}}, '-', ...GEN.map(g => ({t: g, ck: S.lu.genre === g, a: 'setgenre', d: {g}}))], x, y); return 'keep'; },
+  setgenre: d => { S.lu.genre = d.g; },
+  sort: (d, el) => { const [x, y] = anchor(el); openMenu(Object.entries(SORTS).map(([k, v]) => ({t: v[0], ck: S.lu.sort === k, a: 'setsort', d: {s: k}})), x, y); return 'keep'; },
+  setsort: d => { S.lu.sort = d.s; }, sortby: d => { S.lu.sort = d.s === 'name' || d.s === 'hours' || d.s === 'last' || d.s === 'size' ? d.s : 'last'; },
+  lview: d => { S.lu.view = d.v; },
+  resetf: () => { S.lu.filter = 'all'; S.lu.genre = ''; },
+  hide: d => { const g = gById(d.id); g.hidden = !g.hidden; toast(g.hidden ? `«${g.name}» приховано. Знайдеш у вкладці «Приховані»` : `«${g.name}» знову в бібліотеці`); },
+  uninstall: d => { const g = gById(d.id); modal(`Видалити «${g.name}» з диска?`, `<p class="muted" style="margin:0">Звільниться ${g.size} ГБ. Гра залишиться в бібліотеці, її можна встановити знову.</p>`, `<button class="btn" data-a="close">Скасувати</button><button class="btn pri" data-a="uninstallok" data-id="${g.id}">Видалити</button>`); return 'keep'; },
+  uninstallok: d => { const g = gById(d.id); g.installed = false; toast(`«${g.name}» видалено з диска`); },
+  verify: d => { const g = gById(d.id); toast(`Перевіряємо файли «${g.name}»…`); setTimeout(() => toast('Усі файли в порядку ✓'), 1800); },
+  folder: d => toast(`${S.prefs.folder}\\${gById(d.id).name}`),
+  doupdate: d => { const g = gById(d.id); S.dl.queue.unshift({id: g.id, kind: 'Оновлення v1.4', size: 2.1}); if (!S.dl.cur) nextDL(); toast(`Оновлення «${g.name}» додано в чергу`); },
+  hero: d => { UI.hero = +d.i; moveHero(); clearInterval(heroT); return 'keep'; },
+  wish: d => { const on = S.wish.includes(d.id); S.wish = on ? S.wish.filter(x => x !== d.id) : [...S.wish, d.id]; toast(on ? 'Прибрано зі списку бажаного' : 'Додано до списку бажаного'); },
+  addcart: d => { if (S.cart.includes(d.id)) { S.cart = S.cart.filter(x => x !== d.id); toast('Прибрано з кошика'); } else { S.cart.push(d.id); toast(`«${sById(d.id).name}» у кошику`); } },
+  claim: d => { const s = sById(d.id); addToLib(s, true); toast(`«${s.name}» тепер у твоїй бібліотеці`); },
+  buy: d => { const s = sById(d.id); const p = s.price ? [finalP(s), Math.round(finalP(s) * 1.5)][UI.edition] : 0; modal('Підтвердження покупки', `<div style="display:flex;gap:14px;align-items:center;margin:8px 0">${cover(s, 'mc')}<div style="flex:1"><b>${esc(s.name)}</b><div class="muted" style="font-size:13px">${['Стандартне', 'Deluxe'][UI.edition]} видання</div></div><b>${fmtP(p)}</b></div><p class="muted" style="font-size:13px;margin:12px 0 0">Це демо-концепт: справжньої оплати немає, гра просто з'явиться в бібліотеці.</p>`, `<button class="btn" data-a="close">Скасувати</button><button class="btn pri" data-a="buyok" data-id="${s.id}">Підтвердити · ${fmtP(p)}</button>`); return 'keep'; },
+  buyok: d => { const s = sById(d.id); addToLib(s); toast(`«${s.name}» додано до бібліотеки`); },
+  buycart: () => { const n = S.cart.length; [...S.cart].forEach(id => addToLib(sById(id))); toast(`Придбано ігор: ${n}. Вони вже в бібліотеці`); },
+  edition: d => { UI.edition = +d.i; },
+  gal: d => { UI.gal = (UI.gal + +d.d + 5) % 5; },
+  galto: d => { UI.gal = +d.i; },
+  req: d => { UI.req = +d.i; },
+  notif: (d, el) => { popAt(el, `<div class="h3" style="padding:8px 8px 4px">Сповіщення</div>${[['friends', `${S.friends[0].name} запрошує тебе в «Зоряний дрейф»`, '5 хв'], ['store', '«Неонова траса» зі списку бажаного: −30%', '2 год'], ['refresh', '«Нічний курʼєр»: вийшло оновлення v1.4', 'вчора']].map(([i, t, w]) => `<div class="frow" style="padding:8px"><div class="ach"><div class="ai" style="width:34px;height:34px">${I(i, 16)}</div></div><div style="flex:1;font-size:13px">${esc(t)}<div class="muted" style="font-size:12px">${w}</div></div></div>`).join('')}`, 340); return 'keep'; },
+  cartpop: (d, el) => { const items = S.cart.map(sById); const tot = items.reduce((a, s) => a + finalP(s), 0);
+    popAt(el, `<div class="h3" style="padding:8px 8px 4px">Кошик</div>${items.length ? items.map(s => `<div class="frow" style="padding:6px 8px">${cover(s, 'mc')}<div style="flex:1;font-size:13px"><b>${esc(s.name)}</b><div class="muted">${fmtP(finalP(s))}</div></div><button class="ib sm" data-a="addcart" data-id="${s.id}" aria-label="Прибрати">${I('x', 14)}</button></div>`).join('') + `<div class="kv" style="padding:10px 8px 4px;font-size:14px"><span>Разом</span><b>${fmtP(tot)}</b></div><div style="padding:6px 8px 8px"><button class="btn pri" style="width:100%" data-a="buycart">Оформити (демо)</button></div>` : '<p class="muted" style="padding:0 8px">Кошик порожній.</p>'}`, 320); return 'keep'; },
+  ftab: d => { S.ft = d.t; },
+  join: d => { const f = S.friends.find(x => x.id === d.id); toast(`Приєднуємося до ${f.name}…`); },
+  invite: d => toast(`Запрошення надіслано: ${S.friends.find(x => x.id === d.id).name}`),
+  accept: d => { const r = S.reqs.find(x => x.id === d.id); S.reqs = S.reqs.filter(x => x !== r); S.friends.push({id: 'f' + Date.now(), name: r.name, st: 'online', sub: 'щойно додано'}); toast(`${r.name} тепер у друзях`); },
+  decline: d => { S.reqs = S.reqs.filter(x => x.id !== d.id); toast('Запит відхилено'); },
+  suggest: d => { S.sugg.find(x => x.id === d.id).sent = true; toast('Запит у друзі надіслано'); },
+  unblock: d => { S.blocked = S.blocked.filter(x => x.id !== d.id); toast('Розблоковано'); },
+  addfriend: () => { modal('Додати друга', `<p class="muted" style="margin:0">Введи нікнейм гравця.</p><input class="field" id="m-in" maxlength="24" placeholder="Нікнейм">`, `<button class="btn" data-a="close">Скасувати</button><button class="btn pri" data-a="addfriendok">Надіслати запит</button>`); return 'keep'; },
+  addfriendok: () => { const n = $('#m-in').value.trim(); if (!n) return 'keep'; toast(`Запит надіслано: ${n}`); },
+  fmenu: (d, el) => { const [x, y] = anchor(el); openMenu([{t: 'Написати', i: 'chat', a: 'chat', d: {id: d.id}}, {t: 'Запросити в гру', i: 'play', a: 'invite', d: {id: d.id}}, '-', {t: 'Видалити з друзів', i: 'trash', a: 'unfriend', d: {id: d.id}, danger: true}, {t: 'Заблокувати', i: 'lock', a: 'block', d: {id: d.id}, danger: true}], x - 160, y); return 'keep'; },
+  unfriend: d => { const f = S.friends.find(x => x.id === d.id); S.friends = S.friends.filter(x => x !== f); toast(`${f.name} видалено з друзів`); },
+  block: d => { const f = S.friends.find(x => x.id === d.id); S.friends = S.friends.filter(x => x !== f); S.blocked.push({id: f.id, name: f.name}); toast(`${f.name} заблоковано`); },
+  chat: d => { const f = S.friends.find(x => x.id === d.id); const log_ = S.chats[f.id] || (S.chats[f.id] = [{m: 0, t: 'Привіт! Зайдеш сьогодні?'}]);
+    modal(`Чат · ${f.name}`, `<div class="chatlog" id="clog">${log_.map(m => `<div class="msg ${m.m ? 'mine' : ''}">${esc(m.t)}</div>`).join('')}</div><form id="cform" style="display:flex;gap:8px" data-id="${f.id}"><input class="field" id="m-in" style="margin:0;flex:1" placeholder="Повідомлення…" autocomplete="off"><button class="btn pri" type="submit">Надіслати</button></form>`, `<button class="btn" data-a="close">Закрити</button>`);
+    const cl = $('#clog'); cl.scrollTop = cl.scrollHeight; return 'keep'; },
+  fsearch: d => { UI.fq = d.n; S.ft = 'all'; },
+  dlpause: () => { S.dl.cur.paused = !S.dl.cur.paused; },
+  dlcancel: () => { const g = gById(S.dl.cur.id); toast(`Завантаження «${g.name}» скасовано`); nextDL(); },
+  dlnow: d => { const q = S.dl.queue.splice(+d.i, 1)[0]; if (S.dl.cur) S.dl.queue.unshift({id: S.dl.cur.id, kind: S.dl.cur.kind, size: S.dl.cur.size, done: S.dl.cur.done}); S.dl.cur = {...q, done: q.done || 0, paused: false}; },
+  dlrm: d => { S.dl.queue.splice(+d.i, 1); },
+  dlclear: () => { S.dl.done = []; },
+  dlopt: d => { S.dl.opts[d.k] = !S.dl.opts[d.k]; },
+  prefsec: d => { S.ps = d.s; if (route().name !== 'prefs') go('prefs'); },
+  ptog: d => { S.prefs[d.k] = !S.prefs[d.k]; },
+  pnest: d => { const [a, b] = d.k.split('.'); S.prefs[a][b] = !S.prefs[a][b]; },
+  pset: d => { S.prefs[d.k] = d.v; if (d.k === 'mode') applyTheme(); },
+  accent: d => { setAccent(d.c); },
+  savenick: () => { const n = $('#nick').value.trim(); if (n) { S.prefs.name = n; toast('Нікнейм збережено'); } },
+  savefolder: () => { S.prefs.folder = $('#folder').value.trim() || S.prefs.folder; toast('Теку встановлення змінено'); },
+  resetni: () => { S.notInt = []; toast('Ігри повернуто в «Грайте далі»'); },
+  resetall: () => { modal('Скинути все?', '<p class="muted" style="margin:0">Колекції, налаштування, кольори й інші зміни повернуться до початкового стану.</p>', '<button class="btn" data-a="close">Скасувати</button><button class="btn pri" data-a="resetallok">Скинути</button>'); return 'keep'; },
+  resetallok: () => { const keep = S.ps; S = defaults(); S.ps = keep; applyTheme(); toast('Усе скинуто'); },
+  toast: d => { toast(d.t); return 'keep'; },
+  close: () => {},
+  scrim: () => {}
+};
+function setAccent(c) { S.prefs.accent = c.toLowerCase(); applyTheme(); save(); const keep = $('.view').scrollTop; render(); $('.view').scrollTop = keep; }
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  const inPop = e.target.closest('.pop,.modal');
+  if (!el) { if (!inPop && !e.target.closest('.srch')) closePops(); return; }
+  if (el.dataset.a === 'scrim' && e.target !== el) return;
+  if (el.tagName === 'A' && el.getAttribute('href') && !['toast', 'prefsec', 'fsearch'].includes(el.dataset.a)) return;
+  e.preventDefault(); e.stopPropagation();
+  const fn = A[el.dataset.a]; if (!fn) return;
+  const res = fn({...el.dataset}, el);
+  if (res === 'keep') return;
+  save();
+  if (el.dataset.a === 'fsearch') { qres.hidden = true; qEl.value = ''; go('friends'); return; }
+  const keep = $('.view').scrollTop; render(); $('.view').scrollTop = keep;
+});
+document.addEventListener('contextmenu', e => { const c = e.target.closest('[data-ctx]'); if (!c) return; e.preventDefault(); gameMenu(c.dataset.ctx, e.clientX, e.clientY); });
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); qEl.focus(); qEl.select(); }
+  if (e.key === 'Escape') closePops();
+  if (route().name === 'sgame' && !e.target.closest('input,textarea,select') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { UI.gal = (UI.gal + (e.key === 'ArrowRight' ? 1 : 4)) % 5; render(); }
+  if (e.key === 'Enter' && e.target.id === 'm-in' && !e.target.closest('form')) { const b = layer.querySelector('.modal .btn.pri'); b && b.click(); }
+});
+document.addEventListener('submit', e => { if (e.target.id !== 'cform') return; e.preventDefault(); const inp = $('#m-in'), t = inp.value.trim(); if (!t) return;
+  const id = e.target.dataset.id, L = S.chats[id], cl = $('#clog'); L.push({m: 1, t}); inp.value = '';
+  cl.insertAdjacentHTML('beforeend', `<div class="msg mine">${esc(t)}</div>`); cl.scrollTop = cl.scrollHeight; save();
+  setTimeout(() => { const r = ['Ок, буду о 20:00 👍', 'Ха, давай!', 'Зараз доїм і заходжу']; const m = r[L.length % 3]; L.push({m: 0, t: m}); const c2 = $('#clog'); if (c2) { c2.insertAdjacentHTML('beforeend', `<div class="msg">${esc(m)}</div>`); c2.scrollTop = c2.scrollHeight; } save(); }, 1200); });
+document.addEventListener('input', e => {
+  if (e.target.id === 'notes') { S.notes[e.target.dataset.id] = e.target.value; save(); $('#nsave').textContent = 'Збережено'; }
+  if (e.target.id === 'fq') { UI.fq = e.target.value; const pos = e.target.selectionStart; $('.view').innerHTML = friends(); const f = $('#fq'); f.focus(); f.setSelectionRange(pos, pos); }
+  if (e.target.id === 'hue') { const c = hslHex(+e.target.value); S.prefs.accent = c; applyTheme(); $('#cpick').value = c; $('#chex').value = c.toUpperCase(); document.querySelectorAll('.sw button').forEach(b => b.classList.remove('on')); save(); }
+  if (e.target.id === 'cpick') { S.prefs.accent = e.target.value; applyTheme(); $('#chex').value = e.target.value.toUpperCase(); $('#hue').value = hexHue(e.target.value); save(); }
+  if (e.target.id === 'chex' && /^#[0-9a-f]{6}$/i.test(e.target.value)) { S.prefs.accent = e.target.value.toLowerCase(); applyTheme(); $('#cpick').value = S.prefs.accent; $('#hue').value = hexHue(S.prefs.accent); save(); }
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset.a === 'psel') { S.prefs[e.target.dataset.k] = e.target.value; save(); toast('Збережено'); }
+  if (['hue', 'cpick'].includes(e.target.id)) setAccent(S.prefs.accent);
+});
+
+/* ---------- drag & drop: games -> collections, queue reorder ---------- */
+let dragId = null, dragQ = null;
+document.addEventListener('dragstart', e => {
+  const c = e.target.closest('[data-drag]'); const q = e.target.closest('[data-qi]');
+  if (c) { dragId = c.dataset.drag; c.classList.add('dragging'); e.dataTransfer.setData('text/plain', dragId); e.dataTransfer.effectAllowed = 'copy'; document.querySelectorAll('[data-drop]').forEach(t => t.textContent.startsWith('+ ') || t.insertAdjacentText('afterbegin', '+ ')); }
+  else if (q) { dragQ = +q.dataset.qi; q.classList.add('drag'); e.dataTransfer.setData('text/plain', 'q'); }
+});
+document.addEventListener('dragend', () => { dragId = dragQ = null; document.querySelectorAll('.dragging,.drag,.drop,.over').forEach(x => x.classList.remove('dragging', 'drag', 'drop', 'over')); document.querySelectorAll('[data-drop]').forEach(t => { if (t.firstChild && t.firstChild.nodeType === 3 && t.firstChild.textContent.startsWith('+ ')) t.firstChild.textContent = t.firstChild.textContent.slice(2); }); });
+document.addEventListener('dragover', e => {
+  const t = e.target.closest('[data-drop]'); const q = e.target.closest('[data-qi]');
+  document.querySelectorAll('.drop').forEach(x => x !== t && x.classList.remove('drop'));
+  if (dragId && t) { e.preventDefault(); t.classList.add('drop'); }
+  if (dragQ !== null && q) { e.preventDefault(); document.querySelectorAll('.over').forEach(x => x.classList.remove('over')); q.classList.add('over'); }
+});
+document.addEventListener('drop', e => {
+  const t = e.target.closest('[data-drop]'); const q = e.target.closest('[data-qi]');
+  if (dragId && t) { e.preventDefault(); const c = S.cols.find(c => c.id === t.dataset.drop), g = gById(dragId);
+    if (c.games.includes(g.id)) toast(`«${g.name}» вже є в «${c.name}»`); else { c.games.push(g.id); log('plus', `«${g.name}» додано до колекції «${c.name}»`); toast(`«${g.name}» додано до «${c.name}»`); }
+    dragId = null; save(); render(); }
+  if (dragQ !== null && q) { e.preventDefault(); const to = +q.dataset.qi; const [it] = S.dl.queue.splice(dragQ, 1); S.dl.queue.splice(to, 0, it); dragQ = null; save(); render(); }
+});
+
+/* ---------- start ---------- */
+window.addEventListener('hashchange', () => { UI.edition = 0; UI.gal = 0; UI.req = 0; $('.view').scrollTop = 0; render(); });
+applyTheme();
+render();
+}
+</script>
+</body>
+</html>
