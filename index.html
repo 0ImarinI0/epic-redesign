@@ -64,6 +64,8 @@ a{color:inherit;text-decoration:none}
 .cv{position:relative;overflow:hidden;border-radius:8px;flex:none;display:grid;place-items:center;color:rgba(255,255,255,.92);font-weight:800;
  background:radial-gradient(120% 80% at 20% 10%,hsl(var(--h) 85% 72%/.65),transparent 55%),radial-gradient(90% 70% at 90% 100%,hsl(calc(var(--h) + 140) 70% 55%/.45),transparent 60%),linear-gradient(160deg,hsl(var(--h) 60% 42%),hsl(calc(var(--h) + 40) 55% 14%))}
 .cv::after{content:"";position:absolute;inset:auto -20% -30% -20%;height:55%;background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 2px,transparent 2px 14px)}
+.cv.img{background-size:cover;background-position:center 30%;background-color:hsl(var(--h) 40% 25%)}
+.cv.img::after{display:none}
 .cv span{position:relative;z-index:1;text-shadow:0 2px 12px rgba(0,0,0,.35);letter-spacing:.02em}
 .mc{width:34px;height:34px;border-radius:6px;font-size:11px}
 .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;flex:none;position:relative;background:hsl(var(--h) 45% 45%)}
@@ -481,7 +483,10 @@ function hslHex(h) { const f = n => { const k = (n + h / 30) % 12; const a = .75
 function hexHue(hex) { const n = parseInt(hex.slice(1), 16); let r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return 0; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return Math.round((h * 60 + 360) % 360); }
 
 /* ---------- small renderers ---------- */
-const cover = (g, cls = '', txt = true) => `<div class="cv ${cls}" style="--h:${g.hue}"><span>${txt ? esc(initials(g.name)) : ''}</span></div>`;
+const COVERS = new Set(['g0','g1','g2','g3','g4','g5','g6','g7','g8','g9','g10','g11','g12','g13','g15','g17','g19','g21','g22']);
+const cover = (g, cls = '', txt = true) => COVERS.has(g.id)
+  ? `<div class="cv img ${cls}" style="--h:${g.hue};background-image:url(covers/${g.id}.webp)" role="img" aria-label="${esc(g.name)}"></div>`
+  : `<div class="cv ${cls}" style="--h:${g.hue}"><span>${txt ? esc(initials(g.name)) : ''}</span></div>`;
 const avatar = (f, st) => `<div class="av" style="--h:${hashH(f.name)}">${esc(f.name[0].toUpperCase())}${st ? `<i class="st s-${st}"></i>` : ''}</div>`;
 const statusTxt = g => g.installed ? 'Встановлено' : 'Не встановлено';
 const playBtn = (g, cls = 'act') => g.installed
