@@ -393,7 +393,7 @@ const I = (n, s = 18) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0
 
 /* ---------- data ---------- */
 const GEN = ['Екшн','RPG','Шутер','Стратегія','Гонки','Інді','Пригоди','Хорор'];
-const NAMES = ['Зоряний дрейф',"Кам'яна корона",'Нічний курʼєр','Сад механізмів','Остання гавань','Пульс неону','Тіньова ліга','Крижаний перевал','Мандрівник у часі','Залізний степ','Глибина 9','Кораблі туману','Шепіт лісу','Рій','Арена безмежжя','Пісочний годинник','Північне сяйво','Механічне серце','Вовча зграя','Нескінченна траса','Острів сигналів','Фортеця світанку','Пустельний вітер','Кришталевий лабіринт'];
+const NAMES = ['Star Drift',"Stone Crown",'Night Courier','Clockwork Garden','Last Harbor','Neon Pulse','Shadow League','Frozen Pass','Time Wanderer','Iron Steppe','Depth 9','Ships of Mist','Whispering Woods','The Swarm','Infinity Arena','Hourglass','Northern Lights','Mechanical Heart','Wolf Pack','Endless Highway','Signal Island','Dawn Fortress','Desert Wind','Crystal Maze'];
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 function makeLib() {
   const t = now();
@@ -410,16 +410,16 @@ function makeLib() {
   });
 }
 const STORE = [
-  {id:'s0',name:'Сталевий шторм',genre:'Екшн',hue:12,price:1199,disc:30,rating:'4,6',votes:'12 тис.',age:'16+',dev:'Northgate Studio',pub:'Northgate',date:'14 бер 2026',tags:['Екшн','Відкритий світ','Кооператив','Українська мова','Контролер'],size:64,feat:'Новинка'},
-  {id:'s1',name:'Тихий маяк',genre:'Пригоди',hue:200,price:599,disc:0,rating:'4,8',votes:'3 тис.',age:'12+',dev:'Lantern Games',pub:'Lantern',date:'2 лист 2026',tags:['Пригоди','Сюжет','Атмосфера','Головоломки'],size:12,feat:'Вибір редакції'},
-  {id:'s2',name:'Космічна ферма',genre:'Інді',hue:150,price:349,disc:40,rating:'4,7',votes:'21 тис.',age:'3+',dev:'Tiny Orbit',pub:'Tiny Orbit',date:'9 вер 2025',tags:['Інді','Симулятор','Кооператив','Затишна'],size:3,feat:'−40% цього тижня'},
-  {id:'s3',name:'Броньований експрес',genre:'Стратегія',hue:35,price:899,disc:25,rating:'4,4',votes:'8 тис.',age:'12+',dev:'Railhead',pub:'Railhead',date:'20 тра 2026',tags:['Стратегія','Менеджмент','Пісочниця'],size:18,feat:'Популярне серед друзів'},
-  {id:'s4',name:'Кольори осені',genre:'Інді',hue:25,price:0,disc:0,rating:'4,5',votes:'5 тис.',age:'3+',dev:'Maple',pub:'Maple',date:'1 жов 2025',tags:['Інді','Пригоди','Затишна'],size:4,free:'до 2 груд'},
-  {id:'s5',name:'Підземне місто',genre:'RPG',hue:270,price:0,disc:0,rating:'4,3',votes:'9 тис.',age:'16+',dev:'Deepwell',pub:'Deepwell',date:'15 лют 2025',tags:['RPG','Підземелля','Рогалик'],size:9,free:'до 2 груд'},
-  {id:'s6',name:'Легенди ринку',genre:'Стратегія',hue:50,price:699,disc:0,rating:'4,2',votes:'4 тис.',age:'7+',dev:'Ledger',pub:'Ledger',date:'3 бер 2026',tags:['Стратегія','Економіка'],size:6},
-  {id:'s7',name:'Неонова траса',genre:'Гонки',hue:320,price:799,disc:30,rating:'4,5',votes:'14 тис.',age:'7+',dev:'Velocity',pub:'Velocity',date:'11 чер 2026',tags:['Гонки','Аркада','Мультиплеєр'],size:30},
-  {id:'s8',name:'Холодний слід',genre:'Хорор',hue:190,price:999,disc:40,rating:'4,6',votes:'7 тис.',age:'18+',dev:'Frostbyte',pub:'Frostbyte',date:'31 жов 2025',tags:['Хорор','Детектив','Сюжет'],size:28},
-  {id:'s9',name:'Небесні кочівники',genre:'RPG',hue:100,price:1499,disc:0,rating:'4,9',votes:'31 тис.',age:'16+',dev:'Skyward',pub:'Skyward',date:'22 січ 2026',tags:['RPG','Відкритий світ','Сюжет'],size:110}
+  {id:'s0',name:'Steel Storm',genre:'Екшн',hue:12,price:1199,disc:30,rating:'4,6',votes:'12 тис.',age:'16+',dev:'Northgate Studio',pub:'Northgate',date:'14 бер 2026',tags:['Екшн','Відкритий світ','Кооператив','Українська мова','Контролер'],size:64,feat:'Новинка'},
+  {id:'s1',name:'Silent Lighthouse',genre:'Пригоди',hue:200,price:599,disc:0,rating:'4,8',votes:'3 тис.',age:'12+',dev:'Lantern Games',pub:'Lantern',date:'2 лист 2026',tags:['Пригоди','Сюжет','Атмосфера','Головоломки'],size:12,feat:'Вибір редакції'},
+  {id:'s2',name:'Space Farm',genre:'Інді',hue:150,price:349,disc:40,rating:'4,7',votes:'21 тис.',age:'3+',dev:'Tiny Orbit',pub:'Tiny Orbit',date:'9 вер 2025',tags:['Інді','Симулятор','Кооператив','Затишна'],size:3,feat:'−40% цього тижня'},
+  {id:'s3',name:'Armored Express',genre:'Стратегія',hue:35,price:899,disc:25,rating:'4,4',votes:'8 тис.',age:'12+',dev:'Railhead',pub:'Railhead',date:'20 тра 2026',tags:['Стратегія','Менеджмент','Пісочниця'],size:18,feat:'Популярне серед друзів'},
+  {id:'s4',name:'Autumn Colors',genre:'Інді',hue:25,price:0,disc:0,rating:'4,5',votes:'5 тис.',age:'3+',dev:'Maple',pub:'Maple',date:'1 жов 2025',tags:['Інді','Пригоди','Затишна'],size:4,free:'до 2 груд'},
+  {id:'s5',name:'Underground City',genre:'RPG',hue:270,price:0,disc:0,rating:'4,3',votes:'9 тис.',age:'16+',dev:'Deepwell',pub:'Deepwell',date:'15 лют 2025',tags:['RPG','Підземелля','Рогалик'],size:9,free:'до 2 груд'},
+  {id:'s6',name:'Market Legends',genre:'Стратегія',hue:50,price:699,disc:0,rating:'4,2',votes:'4 тис.',age:'7+',dev:'Ledger',pub:'Ledger',date:'3 бер 2026',tags:['Стратегія','Економіка'],size:6},
+  {id:'s7',name:'Neon Track',genre:'Гонки',hue:320,price:799,disc:30,rating:'4,5',votes:'14 тис.',age:'7+',dev:'Velocity',pub:'Velocity',date:'11 чер 2026',tags:['Гонки','Аркада','Мультиплеєр'],size:30},
+  {id:'s8',name:'Cold Trail',genre:'Хорор',hue:190,price:999,disc:40,rating:'4,6',votes:'7 тис.',age:'18+',dev:'Frostbyte',pub:'Frostbyte',date:'31 жов 2025',tags:['Хорор','Детектив','Сюжет'],size:28},
+  {id:'s9',name:'Sky Nomads',genre:'RPG',hue:100,price:1499,disc:0,rating:'4,9',votes:'31 тис.',age:'16+',dev:'Skyward',pub:'Skyward',date:'22 січ 2026',tags:['RPG','Відкритий світ','Сюжет'],size:110}
 ];
 const sById = id => STORE.find(s => s.id === id);
 const finalP = s => Math.round(s.price * (1 - s.disc / 100));
@@ -438,14 +438,14 @@ const SWATCH = ['#2f7bf5','#7c5cff','#c04dff','#ff4d8d','#ff5a3c','#ff9f1a','#f5
 function defaults() {
   const t = now();
   return {
-    v: 2, lib: makeLib(),
+    v: 3, lib: makeLib(),
     cols: [{id:'c1',name:'Граю зараз',games:['g0','g1','g2','g5']},{id:'c2',name:'Кооп з друзями',games:['g2','g6','g10','g14','g18','g7','g11']},{id:'c3',name:'Пройдено',games:['g3','g4','g8','g12','g13','g15','g16','g17','g19','g20','g21','g22']}],
     notInt: [], wish: ['s7','s8','s2','s6'], cart: [], notes: {g0:'Зупинився на третьому розділі, біля маяка.\nКод від сейфа: 4127'},
     friends: FRIENDS0.map(f => ({...f, last: f.last ? t - f.last * DAY : null})),
     reqs: [{id:'r1',name:'DarkMatter',why:'4 спільні друзі'},{id:'r2',name:'sofi.exe',why:'Хоче додати вас'}],
     sugg: [{id:'p1',name:'Sloth_King',why:'3 спільні друзі',sent:false},{id:'p2',name:'LunaTic',why:'Грає в 5 ваших ігор',sent:false}],
     blocked: [{id:'b1',name:'spam_bot_77'}], chats: {},
-    activity: [{ts:t-2*3600e3,ic:'trophy',t:'Отримано досягнення «Майстер» у «Зоряний дрейф»'},{ts:t-26*3600e3,ic:'plus',t:'«Тіньова ліга» додано до колекції «Кооп з друзями»'},{ts:t-30*3600e3,ic:'clock',t:'Зіграно 2 год 14 хв у «Нічний курʼєр»'}],
+    activity: [{ts:t-2*3600e3,ic:'trophy',t:'Отримано досягнення «Майстер» у «Star Drift»'},{ts:t-26*3600e3,ic:'plus',t:'«Shadow League» додано до колекції «Кооп з друзями»'},{ts:t-30*3600e3,ic:'clock',t:'Зіграно 2 год 14 хв у «Night Courier»'}],
     dl: { cur: {id:'g9',kind:'Встановлення',size:40,done:24.8,paused:false},
       queue: [{id:'g1',kind:'Оновлення v1.4',size:2.1},{id:'g12',kind:'Встановлення',size:18},{id:'g4',kind:'Оновлення',size:0.64}],
       done: [{id:'g0',kind:'Оновлено до v2.0',ts:t-3*3600e3},{id:'g5',kind:'Встановлено',ts:t-28*3600e3}],
@@ -458,8 +458,16 @@ function defaults() {
 }
 let S;
 try { const raw = localStorage.getItem('launcher-redesign-v1'); S = raw ? JSON.parse(raw) : null; } catch (e) { S = null; }
-if (!S || ![1, 2].includes(S.v)) S = defaults();
+if (!S || ![1, 2, 3].includes(S.v)) S = defaults();
 if (S.v === 1) { const d = defaults(); S.friends.forEach(f => { const n = d.friends.find(x => x.id === f.id); if (n) f.name = n.name; }); S.reqs.forEach(r => { const n = d.reqs.find(x => x.id === r.id); if (n) r.name = n.name; }); S.sugg.forEach(r => { const n = d.sugg.find(x => x.id === r.id); if (n) r.name = n.name; }); S.v = 2; }
+if (S.v === 2) {
+  const EN = {"Зоряний дрейф": "Star Drift", "Кам'яна корона": "Stone Crown", "Нічний курʼєр": "Night Courier", "Нічний кур'єр": "Night Courier", "Сад механізмів": "Clockwork Garden", "Остання гавань": "Last Harbor", "Пульс неону": "Neon Pulse", "Тіньова ліга": "Shadow League", "Крижаний перевал": "Frozen Pass", "Мандрівник у часі": "Time Wanderer", "Залізний степ": "Iron Steppe", "Глибина 9": "Depth 9", "Кораблі туману": "Ships of Mist", "Шепіт лісу": "Whispering Woods", "Арена безмежжя": "Infinity Arena", "Пісочний годинник": "Hourglass", "Північне сяйво": "Northern Lights", "Механічне серце": "Mechanical Heart", "Вовча зграя": "Wolf Pack", "Нескінченна траса": "Endless Highway", "Острів сигналів": "Signal Island", "Фортеця світанку": "Dawn Fortress", "Пустельний вітер": "Desert Wind", "Кришталевий лабіринт": "Crystal Maze", "Сталевий шторм": "Steel Storm", "Тихий маяк": "Silent Lighthouse", "Космічна ферма": "Space Farm", "Броньований експрес": "Armored Express", "Кольори осені": "Autumn Colors", "Підземне місто": "Underground City", "Легенди ринку": "Market Legends", "Неонова траса": "Neon Track", "Холодний слід": "Cold Trail", "Небесні кочівники": "Sky Nomads", "«Рій»": "\u00abThe Swarm\u00bb"};
+  const d = defaults();
+  S.lib.forEach(g => { const n = d.lib.find(x => x.id === g.id) || (typeof STORE !== 'undefined' && STORE.find(x => x.id === g.id)); if (n) g.name = n.name; });
+  const fix = t => Object.entries(EN).reduce((acc, [ua, en]) => acc.split(ua).join(en), t);
+  S.activity.forEach(a => a.t = fix(a.t));
+  S.v = 3;
+}
 let saveT;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('launcher-redesign-v1', JSON.stringify(S)); } catch (e) {} }, 250); };
 const gById = id => S.lib.find(g => g.id === id);
@@ -729,7 +737,7 @@ function friends() {
     const G = [['game', 'У грі'], ['online', 'Онлайн'], ['off', 'Не в мережі']].map(([k, n]) => { const l = list.filter(f => f.st === k); return l.length ? `<div class="grp">${n} · ${l.length}</div>${l.map(row).join('')}` : ''; }).join('');
     main = G || `<div class="empty"><h3>Нікого не знайдено</h3><p class="muted">Спробуй інше ім'я.</p></div>`;
   }
-  const feed = [[FRIENDS0[0], 'нове досягнення у «Зоряний дрейф»', '20 хв'], [FRIENDS0[4], '«Неонова траса» у списку бажаного', '1 год'], [FRIENDS0[1], 'перший запуск «Нічний курʼєр»', '3 год'], [FRIENDS0[5], '«Сад механізмів» пройдено', 'вчора']];
+  const feed = [[FRIENDS0[0], 'нове досягнення у «Star Drift»', '20 хв'], [FRIENDS0[4], '«Neon Track» у списку бажаного', '1 год'], [FRIENDS0[1], 'перший запуск «Night Courier»', '3 год'], [FRIENDS0[5], '«Clockwork Garden» пройдено', 'вчора']];
   return `<div class="tabs" style="gap:22px">${tabs.map(([k, n, c]) => `<button class="tab ${t === k ? 'on' : ''}" data-a="ftab" data-t="${k}">${n}${c ? `<small>${c}</small>` : ''}</button>`).join('')}
     <span style="margin-left:auto;display:flex;gap:10px;margin-bottom:6px"><input class="field" id="fq" placeholder="Пошук серед друзів…" value="${esc(UI.fq)}" style="width:220px;border-radius:18px" aria-label="Пошук серед друзів"><button class="btn sm pri" style="height:36px" data-a="addfriend">${I('plus', 15)} Додати друга</button></span></div>
   <div class="two" style="margin-top:0"><div id="flist">${main}</div><div style="display:flex;flex-direction:column;gap:16px">
@@ -936,7 +944,7 @@ const A = {
   gal: d => { UI.gal = (UI.gal + +d.d + 5) % 5; },
   galto: d => { UI.gal = +d.i; },
   req: d => { UI.req = +d.i; },
-  notif: (d, el) => { popAt(el, `<div class="h3" style="padding:8px 8px 4px">Сповіщення</div>${[['friends', `${S.friends[0].name} запрошує тебе в «Зоряний дрейф»`, '5 хв'], ['store', '«Неонова траса» зі списку бажаного: −30%', '2 год'], ['refresh', '«Нічний курʼєр»: вийшло оновлення v1.4', 'вчора']].map(([i, t, w]) => `<div class="frow" style="padding:8px"><div class="ach"><div class="ai" style="width:34px;height:34px">${I(i, 16)}</div></div><div style="flex:1;font-size:13px">${esc(t)}<div class="muted" style="font-size:12px">${w}</div></div></div>`).join('')}`, 340); return 'keep'; },
+  notif: (d, el) => { popAt(el, `<div class="h3" style="padding:8px 8px 4px">Сповіщення</div>${[['friends', `${S.friends[0].name} запрошує тебе в «Star Drift»`, '5 хв'], ['store', '«Neon Track» зі списку бажаного: −30%', '2 год'], ['refresh', '«Night Courier»: вийшло оновлення v1.4', 'вчора']].map(([i, t, w]) => `<div class="frow" style="padding:8px"><div class="ach"><div class="ai" style="width:34px;height:34px">${I(i, 16)}</div></div><div style="flex:1;font-size:13px">${esc(t)}<div class="muted" style="font-size:12px">${w}</div></div></div>`).join('')}`, 340); return 'keep'; },
   cartpop: (d, el) => { const items = S.cart.map(sById); const tot = items.reduce((a, s) => a + finalP(s), 0);
     popAt(el, `<div class="h3" style="padding:8px 8px 4px">Кошик</div>${items.length ? items.map(s => `<div class="frow" style="padding:6px 8px">${cover(s, 'mc')}<div style="flex:1;font-size:13px"><b>${esc(s.name)}</b><div class="muted">${fmtP(finalP(s))}</div></div><button class="ib sm" data-a="addcart" data-id="${s.id}" aria-label="Прибрати">${I('x', 14)}</button></div>`).join('') + `<div class="kv" style="padding:10px 8px 4px;font-size:14px"><span>Разом</span><b>${fmtP(tot)}</b></div><div style="padding:6px 8px 8px"><button class="btn pri" style="width:100%" data-a="buycart">Оформити (демо)</button></div>` : '<p class="muted" style="padding:0 8px">Кошик порожній.</p>'}`, 320); return 'keep'; },
   ftab: d => { S.ft = d.t; },
