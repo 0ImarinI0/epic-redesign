@@ -491,9 +491,12 @@ function hslHex(h) { const f = n => { const k = (n + h / 30) % 12; const a = .75
 function hexHue(hex) { const n = parseInt(hex.slice(1), 16); let r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return 0; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return Math.round((h * 60 + 360) % 360); }
 
 /* ---------- small renderers ---------- */
-const COVERS = new Set(['g0','g1','g2','g3','g4','g5','g6','g7','g8','g9','g10','g11','g12','g13','g15','g17','g19','g21','g22']);
-const cover = (g, cls = '', txt = true) => COVERS.has(g.id)
-  ? `<div class="cv img ${cls}" style="--h:${g.hue};background-image:url(covers/${g.id}.webp)" role="img" aria-label="${esc(g.name)}"></div>`
+const COVERS = {g0:'g0',g1:'g1',g2:'g2',g3:'g3',g4:'g4',g5:'g5',g6:'g6',g7:'g7',g8:'g8',g9:'g9',g10:'g10',g11:'g11',g12:'g12',g13:'g13',g15:'g15',g17:'g17',g19:'g19',g21:'g21',g22:'g22',
+  s0:'s0',s1:'s1',s2:'s2',s3:'s3',s4:'g12',s5:'g15',s6:'g4',s7:'g5',s8:'g7',s9:'g22',
+  g14:'s0',g16:'s1',g18:'g12',g20:'s2',g23:'g8'};
+const frame = (id, i) => `background-image:url(covers/${COVERS[id]}.webp);background-size:${i ? '175%' : 'cover'};background-position:${['50% 50%', '25% 40%', '80% 30%', '40% 80%', '75% 70%'][i]}`;
+const cover = (g, cls = '', txt = true) => COVERS[g.id]
+  ? `<div class="cv img ${cls}" style="--h:${g.hue};background-image:url(covers/${COVERS[g.id]}.webp)" role="img" aria-label="${esc(g.name)}"></div>`
   : `<div class="cv ${cls}" style="--h:${g.hue}"><span>${txt ? esc(initials(g.name)) : ''}</span></div>`;
 const avatar = (f, st) => `<div class="av" style="--h:${hashH(f.name)}">${esc(f.name[0].toUpperCase())}${st ? `<i class="st s-${st}"></i>` : ''}</div>`;
 const statusTxt = g => g.installed ? 'Встановлено' : 'Не встановлено';
@@ -680,8 +683,8 @@ function storeGame(id) {
   const price = s.price ? eds[UI.edition][2] : 0;
   const fr = friendsIn(id).slice(0, 3);
   return `<div class="sg"><div>
-    <div class="gal">${cover({...s, hue: s.hue + UI.gal * 28}, '', false)}<button class="nav2" style="left:14px" data-a="gal" data-d="-1" aria-label="Попередній">${I('left')}</button><button class="nav2" style="right:14px" data-a="gal" data-d="1" aria-label="Наступний">${I('right')}</button>${UI.gal === 0 ? `<button class="playb" data-a="toast" data-t="Трейлер — у наступній версії концепту" aria-label="Відтворити трейлер">${I('play', 26)}</button>` : ''}</div>
-    <div class="thumbs">${[0, 1, 2, 3, 4].map(i => `<div class="cv ${i === UI.gal ? 'on' : ''}" style="--h:${s.hue + i * 28}" data-a="galto" data-i="${i}" role="button" aria-label="Кадр ${i + 1}"></div>`).join('')}</div>
+    <div class="gal">${COVERS[id] ? `<div class="cv img" style="${frame(id, UI.gal)}"></div>` : cover({...s, hue: s.hue + UI.gal * 28}, '', false)}<button class="nav2" style="left:14px" data-a="gal" data-d="-1" aria-label="Попередній">${I('left')}</button><button class="nav2" style="right:14px" data-a="gal" data-d="1" aria-label="Наступний">${I('right')}</button>${UI.gal === 0 ? `<button class="playb" data-a="toast" data-t="Трейлер — у наступній версії концепту" aria-label="Відтворити трейлер">${I('play', 26)}</button>` : ''}</div>
+    <div class="thumbs">${[0, 1, 2, 3, 4].map(i => `<div class="cv ${COVERS[id] ? 'img' : ''} ${i === UI.gal ? 'on' : ''}" style="${COVERS[id] ? frame(id, i) : '--h:' + (s.hue + i * 28)}" data-a="galto" data-i="${i}" role="button" aria-label="Кадр ${i + 1}"></div>`).join('')}</div>
     <div class="h2">Про гру</div><p class="para">«${esc(s.name)}» — ${esc(s.genre.toLowerCase())} про вибір, ризик і дорогу, яку прокладаєш сам. Досліджуй світ, що змінюється від твоїх рішень, збирай команду з друзями в кооперативі та відкривай нові регіони з кожним сезоном. Повна українська локалізація інтерфейсу й субтитрів.</p>
     <div class="chips" style="margin-top:14px">${s.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>
     <div class="h2">Системні вимоги <div class="seg" style="margin-left:auto">${['Мінімальні', 'Рекомендовані'].map((t, i) => `<button class="${UI.req === i ? 'on' : ''}" data-a="req" data-i="${i}">${t}</button>`).join('')}</div></div>
